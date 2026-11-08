@@ -17,6 +17,7 @@ Geometric constructions that the sciences share. The first is a triangulation of
 | Header | Content |
 |---|---|
 | `sphere.hpp` | `Vec3`, `unit_vector(latitude, longitude)`, `dot`, `cross`, `angle`, `spherical_area`; `spherical_delaunay(points)` → `SphericalTriangulation{points, point_of, triangles, edges, covers_sphere}` |
+| `planar.hpp` | The faces of a plane graph and polylines (decision 0018); `segments_cross`, `inside_ring`; a simple polygon's triangles by ear clipping (`triangulate_ring`, Meisters 1975) and its constrained Delaunay triangulation (`delaunay_ring`: ears, then Lawson's flips; it maximises the smallest angle, Lee and Lin 1986), with Guibas and Stolfi's `incircle` (decision 0024) |
 
 ## 4. Checks
 

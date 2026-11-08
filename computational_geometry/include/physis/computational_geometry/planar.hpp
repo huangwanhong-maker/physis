@@ -25,6 +25,7 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <map>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -116,6 +117,102 @@ inline bool inside_ring(const std::vector<Point2>& r, Point2 p) {
   for (std::size_t i = 0, j = r.size() - 1; i < r.size(); j = i++)
     if ((r[i][1] > p[1]) != (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) in = !in;
   return in;
+}
+
+// The triangles of a simple polygon by ear clipping (Meisters 1975, "Polygons have ears", Amer. Math. Monthly 82(6), 648–651:
+// every simple polygon of n ≥ 4 vertices has two non-overlapping ears, so clipping one at a time ends in n − 2 triangles). An ear is
+// a convex vertex whose triangle with its two neighbours holds no other vertex of the ring. Triangles are index triples into the
+// ring, counter-clockwise whatever the ring's orientation; their areas sum to |ring_area|. Collinear vertices are clipped as
+// degenerate ears last. Cost O(n²); the ring is assumed simple (no self-crossings), not checked (decision 0024).
+inline std::vector<std::array<std::size_t, 3>> triangulate_ring(const std::vector<Point2>& ring) {
+  const std::size_t n = ring.size();
+  if (n < 3) throw std::invalid_argument("physis::computational_geometry::triangulate_ring: a ring of at least three vertices");
+  std::vector<std::size_t> v(n);
+  for (std::size_t i = 0; i < n; i++) v[i] = i;
+  if (ring_area(ring) < 0) std::reverse(v.begin(), v.end());  // counter-clockwise from here on
+  const auto cross = [&](std::size_t a, std::size_t b, std::size_t c) {
+    return (ring[b][0] - ring[a][0]) * (ring[c][1] - ring[a][1]) - (ring[b][1] - ring[a][1]) * (ring[c][0] - ring[a][0]);
+  };
+  const auto inside = [&](std::size_t p, std::size_t a, std::size_t b, std::size_t c) {
+    // p strictly inside, or on an edge of, the counter-clockwise triangle abc (but not one of its corners).
+    if (ring[p] == ring[a] || ring[p] == ring[b] || ring[p] == ring[c]) return false;
+    return cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0;
+  };
+  std::vector<std::array<std::size_t, 3>> out;
+  out.reserve(n - 2);
+  double scale = 0;
+  for (const auto& p : ring) scale = std::max({scale, std::fabs(p[0]), std::fabs(p[1])});
+  const double eps = 1e-12 * (scale * scale + 1);
+  while (v.size() > 3) {
+    const std::size_t m = v.size();
+    bool clipped = false;
+    for (int pass = 0; pass < 2 && !clipped; pass++)  // first proper ears, then degenerate (collinear) ones
+      for (std::size_t k = 0; k < m; k++) {
+        const std::size_t a = v[(k + m - 1) % m], b = v[k], c = v[(k + 1) % m];
+        const double t = cross(a, b, c);
+        if (pass == 0 ? !(t > eps) : !(t > -eps)) continue;
+        bool ear = true;
+        if (pass == 0)
+          for (std::size_t q : v)
+            if (q != a && q != b && q != c && inside(q, a, b, c)) { ear = false; break; }
+        if (!ear) continue;
+        out.push_back({a, b, c});
+        v.erase(v.begin() + static_cast<std::ptrdiff_t>(k));
+        clipped = true;
+        break;
+      }
+    if (!clipped) throw std::invalid_argument("physis::computational_geometry::triangulate_ring: no ear found (the ring is not simple)");
+  }
+  out.push_back({v[0], v[1], v[2]});
+  return out;
+}
+
+// Whether d lies inside the circle through the counter-clockwise triangle abc: the sign of Guibas and Stolfi's (1985) in-circle
+// determinant, positive inside.
+inline double incircle(Point2 a, Point2 b, Point2 c, Point2 d) {
+  const double ax = a[0] - d[0], ay = a[1] - d[1], bx = b[0] - d[0], by = b[1] - d[1], cx = c[0] - d[0], cy = c[1] - d[1];
+  return (ax * ax + ay * ay) * (bx * cy - cx * by) - (bx * bx + by * by) * (ax * cy - cx * ay) + (cx * cx + cy * cy) * (ax * by - bx * ay);
+}
+
+// The constrained Delaunay triangulation of a simple polygon: the ears' triangles, a diagonal flipped while it is not locally
+// Delaunay (the far vertex of its other triangle inside the circle of the first), the ring's own edges never (Lawson 1977,
+// "Software for C¹ surface interpolation", in Rice (ed.), Mathematical Software III, 161–194: each flip raises the triangulation's
+// sorted angles lexicographically, so flipping ends). A triangulation of a polygon whose every diagonal is locally Delaunay is its
+// constrained Delaunay triangulation, and it maximises the smallest angle among all triangulations of the polygon (Lee and Lin 1986,
+// "Generalized Delaunay triangulation for planar graphs", Discrete Comput. Geom. 1, 201–217). It is unique where no four vertices
+// are cocircular (ties keep the ears' diagonal), so its triangles are a function of the polygon, not of where clipping began.
+// Triangles as triangulate_ring's; cost O(n³) at worst, for the rings of blocks and buildings small (decision 0024).
+inline std::vector<std::array<std::size_t, 3>> delaunay_ring(const std::vector<Point2>& ring) {
+  auto T = triangulate_ring(ring);
+  const std::size_t n = ring.size();
+  double lo_x = ring[0][0], hi_x = lo_x, lo_y = ring[0][1], hi_y = lo_y;
+  for (const auto& p : ring) lo_x = std::min(lo_x, p[0]), hi_x = std::max(hi_x, p[0]), lo_y = std::min(lo_y, p[1]), hi_y = std::max(hi_y, p[1]);
+  const double span = std::max(hi_x - lo_x, hi_y - lo_y), eps = 1e-12 * span * span * span * span;
+  const auto boundary = [&](std::size_t a, std::size_t b) { return (a + 1) % n == b || (b + 1) % n == a; };
+  const std::size_t limit = 4 * n * n + 16;
+  for (std::size_t round = 0; round < limit; round++) {
+    // Each directed edge to its triangle and the corner it leaves from.
+    std::map<std::pair<std::size_t, std::size_t>, std::pair<std::size_t, int>> edge;
+    for (std::size_t t = 0; t < T.size(); t++)
+      for (int k = 0; k < 3; k++) edge[{T[t][k], T[t][(k + 1) % 3]}] = {t, k};
+    bool flipped = false;
+    for (std::size_t t = 0; t < T.size() && !flipped; t++)
+      for (int k = 0; k < 3 && !flipped; k++) {
+        const std::size_t a = T[t][k], b = T[t][(k + 1) % 3], c = T[t][(k + 2) % 3];
+        if (boundary(a, b)) continue;
+        const auto it = edge.find({b, a});
+        if (it == edge.end()) continue;
+        const auto [u, j] = it->second;  // T[u] = (b, a, d) from corner j
+        const std::size_t d = T[u][(j + 2) % 3];
+        if (!(incircle(ring[a], ring[b], ring[c], ring[d]) > eps)) continue;
+        // Strictly inside implies the quadrilateral a d b c is strictly convex: the flip keeps both triangles counter-clockwise.
+        T[t] = {a, d, c};
+        T[u] = {d, b, c};
+        flipped = true;
+      }
+    if (!flipped) break;
+  }
+  return T;
 }
 
 namespace detail {
