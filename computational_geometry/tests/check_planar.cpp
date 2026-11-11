@@ -184,5 +184,37 @@ int main() {
     s.require("delaunay_ring: a convex octagon has 132 triangulations (Catalan)", count[0][7] == 132, std::to_string(count[0][7]));
     s.check("delaunay_ring: and its smallest angle is the largest any of them has", min_angle(oct, cg::delaunay_ring(oct)) - f[0][7], 1e-9);
   }
+  {
+    // Clipping, insets and rays (decision 0025).
+    namespace cg = physis::computational_geometry;
+    const std::vector<cg::Point2> sq{{0, 0}, {10, 0}, {10, 10}, {0, 10}};
+    const auto half = cg::clip_left(sq, {0, 4}, {10, 4});  // keep y ≥ 4 (left of the line going east)
+    s.check("clip_left: a square cut at y = 4 keeps 60 of its 100", cg::ring_area(half) - 60, 1e-12);
+    const auto in = cg::inset(sq, {1, 2, 3, 4});
+    s.check("inset: a square moved in by 1, 2, 3 and 4 on its four sides is 4 × 6", cg::ring_area(in) - 24, 1e-12);
+    std::vector<cg::Point2> cw(sq.rbegin(), sq.rend());  // the same square clockwise: edge k of sq is edge 2 − k mod 4 of cw
+    const auto in2 = cg::inset(cw, {3, 2, 1, 4});
+    s.check("... the same from the square given clockwise, its distances in its own edge order", cg::ring_area(in2) - 24, 1e-12);
+    s.require("... and distances that swallow it leave nothing", cg::inset(sq, {6, 6, 6, 6}).empty());
+    const std::vector<cg::Point2> tri{{0, 0}, {12, 0}, {0, 9}};
+    const auto t1 = cg::inset(tri, {1, 1, 1});
+    // A triangle moved in by its inradius r' = r − 1 is similar, scaled by (r − 1)/r; r = 2A/P = 108/36 = 3.
+    s.check("... a 9–12–15 triangle moved in by 1 is similar, its area (2/3)² of 54", cg::ring_area(t1) - 54.0 * 4 / 9, 1e-9);
+    // An L with a reflex vertex: the mitred offset keeps both arms, x ∈ [1, 9] × y ∈ [1, 3] and x ∈ [1, 3] × y ∈ [3, 9], 16 + 12;
+    // the half-planes alone would leave the corner square [1, 3]², 4.
+    const std::vector<cg::Point2> ell{{0, 0}, {10, 0}, {10, 4}, {4, 4}, {4, 10}, {0, 10}};
+    s.check("... an L moved in by 1 keeps both arms, 28 (the half-planes alone would leave 4)", cg::ring_area(cg::inset(ell, std::vector<double>(6, 1.0))) - 28, 1e-12);
+    // Moved in by 1 on its outer edges only, 0 on the two inner ones: [1, 9] × [1, 4] ∪ [1, 4] × [4, 9] = 24 + 15.
+    s.check("... and by 1 on its outer edges only, 0 on its inner ones, 39", cg::ring_area(cg::inset(ell, {1, 1, 0, 0, 1, 1})) - 39, 1e-12);
+    // A U whose gap is narrower than twice the distance: the mitred offset would cross itself, so the half-planes are kept.
+    const std::vector<cg::Point2> u{{0, 0}, {10, 0}, {10, 10}, {6, 10}, {6, 4}, {4, 4}, {4, 10}, {0, 10}};
+    const auto uin = cg::inset(u, std::vector<double>(8, 1.5));
+    bool far = !uin.empty();
+    for (const auto& p : uin)
+      for (std::size_t k = 0; k < u.size(); k++) far = far && cg::segment_distance(p, u[k], u[(k + 1) % u.size()]) >= 1.5 - 1e-9;
+    s.require("... a U moved in by more than its arms allow keeps only points at least the distance from every edge", far);
+    s.check("ray_entry: from (−5, 3) east into the square at t = 5", cg::ray_entry(sq, {-5, 3}, {1, 0}) - 5, 1e-12);
+    s.require("... and a ray that misses it never enters", std::isinf(cg::ray_entry(sq, {-5, 13}, {1, 0})));
+  }
   return s.done();
 }

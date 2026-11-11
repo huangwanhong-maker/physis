@@ -287,4 +287,123 @@ inline std::vector<PlaneFace> plane_faces(const std::vector<Point2>& points, con
   return faces;
 }
 
+// ---- Clipping, insets and rays (physis's decision 0025): a lot's envelope under its setbacks, and a ray toward the Sun ----
+
+// The part of a ring on the left of the directed line through a and b, by Sutherland and Hodgman's step for one line (1974): the
+// ring's vertices on the left are kept and each crossing of the line adds its point. Exact for any simple ring when the part is one
+// piece; a concave ring cut into several pieces comes back as one ring joined along the line.
+inline std::vector<Point2> clip_left(const std::vector<Point2>& r, Point2 a, Point2 b) {
+  const auto side = [&](const Point2& p) { return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); };
+  std::vector<Point2> out;
+  const std::size_t n = r.size();
+  for (std::size_t i = 0; i < n; i++) {
+    const Point2& p = r[i];
+    const Point2& q = r[(i + 1) % n];
+    const double sp = side(p), sq = side(q);
+    if (sp >= 0) out.push_back(p);
+    if ((sp >= 0) != (sq >= 0)) {
+      const double t = sp / (sp - sq);
+      out.push_back({p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])});
+    }
+  }
+  return out;
+}
+
+// The distance from p to the segment a–b.
+inline double segment_distance(Point2 p, Point2 a, Point2 b) {
+  const double ex = b[0] - a[0], ey = b[1] - a[1], L2 = ex * ex + ey * ey;
+  const double t = L2 > 0 ? std::clamp(((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / L2, 0.0, 1.0) : 0.0;
+  return std::hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey);
+}
+
+// A ring moved inward, its edge k by d[k] ≥ 0 (the ring taken counter-clockwise; edge k runs from vertex k to k + 1): the points of
+// the ring at least d[k] from every edge k, as a ring. Two constructions, the first kept where it is exact:
+// - the mitred offset: each edge's line moved inward by its distance, consecutive lines met at the new vertices. It is kept when it is
+//   a simple counter-clockwise ring, no edge reversed, and every vertex and edge midpoint of it lies at least d[k] from every edge k
+//   of the ring (a segment, not its line: a setback is from a lot's boundary). Then it is the inset for rings with reflex vertices too,
+//   so long as no edge vanishes;
+// - otherwise the ring clipped by each edge's line moved inward, the intersection of those half-planes with the ring: exact for a
+//   convex ring, and for one with reflex vertices a part of the inset, within it, possibly much smaller (an L loses an arm). A
+//   straight skeleton, which would handle vanishing edges, is not written.
+// Empty when the distances swallow the ring.
+inline std::vector<Point2> inset(std::vector<Point2> ring, std::vector<double> d) {
+  if (ring.size() < 3 || d.size() != ring.size()) return {};
+  if (ring_area(ring) < 0) {
+    std::reverse(ring.begin(), ring.end());
+    // Edge k ran from vertex k to k + 1; reversed, it runs from n − 2 − k to n − 1 − k.
+    std::vector<double> e(d.size());
+    const std::size_t n = d.size();
+    for (std::size_t k = 0; k < n; k++) e[(2 * n - 2 - k) % n] = d[k];
+    d = e;
+  }
+  const std::size_t n = ring.size();
+  std::vector<Point2> dir(n), nor(n);
+  bool degenerate = false;
+  for (std::size_t k = 0; k < n; k++) {
+    const Point2 a = ring[k], b = ring[(k + 1) % n];
+    const double L = std::hypot(b[0] - a[0], b[1] - a[1]);
+    if (L == 0) { degenerate = true; continue; }
+    dir[k] = {(b[0] - a[0]) / L, (b[1] - a[1]) / L};
+    nor[k] = {-dir[k][1], dir[k][0]};  // the inward normal of a counter-clockwise edge
+  }
+  // The mitred offset.
+  if (!degenerate) {
+    std::vector<Point2> m(n);
+    for (std::size_t i = 0; i < n; i++) {
+      const std::size_t h = (i + n - 1) % n;
+      const Point2 P{ring[h][0] + d[h] * nor[h][0], ring[h][1] + d[h] * nor[h][1]};
+      const Point2 Q{ring[i][0] + d[i] * nor[i][0], ring[i][1] + d[i] * nor[i][1]};
+      const double den = dir[h][0] * dir[i][1] - dir[h][1] * dir[i][0];
+      if (std::fabs(den) < 1e-12) {
+        m[i] = Q;  // collinear edges: the later one's offset point
+      } else {
+        const double s = ((Q[0] - P[0]) * dir[i][1] - (Q[1] - P[1]) * dir[i][0]) / den;
+        m[i] = {P[0] + s * dir[h][0], P[1] + s * dir[h][1]};
+      }
+    }
+    bool ok = ring_area(m) > 0;
+    for (std::size_t k = 0; ok && k < n; k++) {
+      const Point2 a = m[k], b = m[(k + 1) % n];
+      ok = (b[0] - a[0]) * dir[k][0] + (b[1] - a[1]) * dir[k][1] > 0;
+    }
+    for (std::size_t i = 0; ok && i < n; i++)
+      for (std::size_t j = i + 2; ok && j < n; j++) {
+        if (i == 0 && j == n - 1) continue;
+        ok = !segments_cross(m[i], m[(i + 1) % n], m[j], m[(j + 1) % n]);
+      }
+    for (std::size_t i = 0; ok && i < n; i++) {
+      const Point2 a = m[i], b = m[(i + 1) % n];
+      for (const Point2 p : {a, Point2{(a[0] + b[0]) / 2, (a[1] + b[1]) / 2}})
+        for (std::size_t k = 0; ok && k < n; k++) ok = segment_distance(p, ring[k], ring[(k + 1) % n]) >= d[k] - 1e-9 * (1 + d[k]);
+    }
+    if (ok) return m;
+  }
+  // The half-planes' intersection with the ring.
+  std::vector<Point2> out = ring;
+  for (std::size_t k = 0; k < n && !out.empty(); k++) {
+    const Point2 a = ring[k], b = ring[(k + 1) % n];
+    if (a == b) continue;
+    out = clip_left(out, {a[0] + d[k] * nor[k][0], a[1] + d[k] * nor[k][1]}, {b[0] + d[k] * nor[k][0], b[1] + d[k] * nor[k][1]});
+  }
+  if (out.size() < 3 || ring_area(out) <= 0) return {};
+  return out;
+}
+
+// The least t ≥ 0 at which the ray p + t u crosses the ring's boundary, or +∞: t is in units of |u|.
+inline double ray_entry(const std::vector<Point2>& ring, Point2 p, Point2 u) {
+  double best = std::numeric_limits<double>::infinity();
+  const std::size_t n = ring.size();
+  for (std::size_t k = 0; k < n; k++) {
+    const Point2& a = ring[k];
+    const Point2& b = ring[(k + 1) % n];
+    const double ex = b[0] - a[0], ey = b[1] - a[1];
+    const double den = u[0] * ey - u[1] * ex;
+    if (std::fabs(den) < 1e-15) continue;
+    const double wx = a[0] - p[0], wy = a[1] - p[1];
+    const double t = (wx * ey - wy * ex) / den, s2 = (wx * u[1] - wy * u[0]) / den;
+    if (t >= 0 && s2 >= 0 && s2 <= 1 && t < best) best = t;
+  }
+  return best;
+}
+
 }  // namespace physis::computational_geometry

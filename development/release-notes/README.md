@@ -13,6 +13,7 @@ A running record, for readers, of what each commit made possible or better. It i
 
 | Date | Commits |
 |---|---|
+| [2026-11-11](2026-11-11.md) | Clipping, insets and rays |
 | [2026-11-08](2026-11-08.md) | Polygons triangulated, and their constrained Delaunay triangulation |
 | [2026-11-07](2026-11-07.md) | H3, the hexagonal grid of the Earth |
 | [2026-11-06](2026-11-06.md) | The laws beneath physical computing: chaos, bifurcations, waves, convection, two-layer flow, networks, fluctuations and stiff chemistry in space |
