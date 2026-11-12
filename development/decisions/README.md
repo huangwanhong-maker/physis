@@ -33,6 +33,7 @@ Each record captures one decision that shapes the structure, interfaces or tooli
 | [0023](0023-h3.md) | H3, the hexagonal grid of the Earth | Accepted, provisionally |
 | [0024](0024-polygons-triangulated.md) | Polygons triangulated: by ears, and their constrained Delaunay triangulation | Accepted, provisionally |
 | [0025](0025-clipping-insets-and-rays.md) | Clipping, insets and rays: a lot's envelope and a ray toward the Sun | Accepted, provisionally |
+| [0026](0026-roofs-as-straight-skeletons.md) | Roofs as straight skeletons: the lower envelope of slabs over the motorcycle graph | Accepted, provisionally |
 
 ## 2. Template
 
