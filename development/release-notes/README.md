@@ -13,6 +13,7 @@ A running record, for readers, of what each commit made possible or better. It i
 
 | Date | Commits |
 |---|---|
+| [2026-11-13](2026-11-13.md) | A tolerance a caller may state for Kirchhoff networks |
 | [2026-11-12](2026-11-12.md) | Roofs as straight skeletons |
 | [2026-11-11](2026-11-11.md) | Clipping, insets and rays |
 | [2026-11-08](2026-11-08.md) | Polygons triangulated, and their constrained Delaunay triangulation |

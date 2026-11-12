@@ -54,9 +54,12 @@ struct KirchhoffSolution {
   double dissipation = 0;         // Σ g (Δφ)²
 };
 
-// fixed: (vertex, potential) pairs; injection: s_v at each vertex (ignored at fixed ones), or empty for none.
+// fixed: (vertex, potential) pairs; injection: s_v at each vertex (ignored at fixed ones), or empty for none; tolerance: the relative
+// residual at which conjugate gradients stop on large networks. 1e-13 by default; a network whose conductances span orders of
+// magnitude, or whose terminals have a high degree (a patch of a landscape joined as one node), can sit at a rounding floor above it,
+// and is solved to a looser tolerance its caller states (decision 0027).
 inline KirchhoffSolution solve_kirchhoff(const ConductanceNetwork& net, const std::vector<std::pair<std::size_t, double>>& fixed,
-                                         const std::vector<double>& injection = {}) {
+                                         const std::vector<double>& injection = {}, double tolerance = 1e-13) {
   const std::size_t n = net.vertices;
   if (!injection.empty() && injection.size() != n) throw std::invalid_argument("physis::discretisation::solve_kirchhoff: one injection per vertex");
   std::vector<char> is_fixed(n, 0);
@@ -127,7 +130,7 @@ inline KirchhoffSolution solve_kirchhoff(const ConductanceNetwork& net, const st
       const auto A = calx::linalg::compress<std::uint32_t>(m, m, rows, cols, &order);
       std::vector<double> a(values.size());
       for (std::size_t k = 0; k < a.size(); k++) a[k] = values[order[k]];
-      const auto r = calx::linalg::conjugate_gradient(A, std::span<const double>(a), std::span<const double>(rhs), 1e-13);
+      const auto r = calx::linalg::conjugate_gradient(A, std::span<const double>(a), std::span<const double>(rhs), tolerance);
       if (!r.converged) throw std::runtime_error("physis::discretisation::solve_kirchhoff: conjugate gradients did not converge");
       x = r.x;
     }
