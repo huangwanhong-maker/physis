@@ -1,6 +1,6 @@
 # quantum: Quantum Theory
 
-*Status: draft (2026-10-23): the open two-level system.* Hilbert spaces, states and operators, spins and qubits in general, measurement, Liouvillians and mean-field closures are planned (the infrastructure's [map of the mathematics](https://github.com/huangwanhong-maker/The-Science-Infrastructures/blob/main/docs/mathematics.md), §5).
+*Status: draft (2026-11-13): the open two-level system; open systems of any finite dimension ([decision 0028](../development/decisions/0028-open-quantum-systems-of-finite-dimension.md)).* Measurement, sparse generators for many qubits and mean-field closures are planned (the infrastructure's [map of the mathematics](https://github.com/huangwanhong-maker/The-Science-Infrastructures/blob/main/docs/mathematics.md), §5).
 
 ## 1. Purpose
 
@@ -9,6 +9,7 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 ## 2. Concepts
 
 - **An open system** is described by its density matrix, which obeys the GKSL master equation: a Hamiltonian part and, for each channel of loss, a jump operator L (Gorini, Kossakowski and Sudarshan 1976; Lindblad 1976). For a two-level system the density matrix is a Bloch vector in the unit ball, and the master equation is an affine flow on it, the optical Bloch equations, integrated exactly as a linear system of physis `dynamics`.
+- **The generator as a matrix.** For a system of dimension n, ρ is written as the real vector of its 2n² real and imaginary parts and the generator 𝓛ρ = −i[H, ρ] + Σ_k (L_k ρ L_k† − ½{L_k†L_k, ρ}) as the real matrix of order 2n² that acts on it (ħ = 1, the rates inside the jump operators; Breuer and Petruccione 2002, Eq. 3.63). It keeps the trace and Hermitian matrices. Its eigenvalues lie in the closed left half-plane; a stationary state solves 𝓛ρ = 0 with tr ρ = 1, and is the only one exactly when one eigenvalue is at zero, which is reported; the gap is the slowest rate of relaxation; e^{𝓛t} is the propagator. *Caveat.* A source that writes a rate γ outside the dissipator has L = √γ times its operator, and one that writes a factor 2 outside has L = √(2κ) a: the usual source of factors of two.
 - **Quantum trajectories** unravel the same evolution into pure states (Dalibard, Castin and Mølmer 1992; Carmichael 1993). Between detected jumps the unnormalised state evolves by the non-Hermitian effective Hamiltonian, and its squared norm is the probability that no jump has yet occurred. At a jump the state is reset by L. Averaged over trajectories, it is the density matrix.
 - **The two descriptions agree.** The mean waiting time between photons of a trajectory is the inverse of the master equation's emission rate, a bond the checks test directly.
 
@@ -17,14 +18,17 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 | Header | Content |
 |---|---|
 | `two_level.hpp` | `TwoLevel` (Omega, Delta, gamma, gamma_phi); `exp2`, the exponential of a 2×2 complex matrix by Cayley and Hamilton; `effective_hamiltonian`, `no_jump_propagator`; `Bloch`, the master equation as a linear system; `stationary`, `excited`, `emission_rate` |
+| `lindblad.hpp` | `Operator` (a complex matrix) with `dagger`, `trace`, `kron`, `power`, `expectation`; `pauli_x`, `pauli_y`, `pauli_z`, `lowering`, `annihilation(n)`, `basis_state`, `pure_state`; `exponential`; `Lindbladian`, `lindbladian(H, jumps)`; `spectrum`; `stationary` → `Stationary{state, dimension, gap}`; `evolved`, `propagator`, `stepped`; `purity`; `jump_path` → `JumpPath`, a pure state with its jumps (decision 0028) |
 
 ## 4. Checks
 
 `tests/check_quantum.cpp`: `exp2` against calx's `expm` of the real form, on random matrices and a Jordan block; the propagator between detections against its closed form on resonance; the stationary Bloch vector against the exact flow run long, and, without dephasing, against the textbook population; the Bloch ball kept; the mean waiting time against the inverse emission rate.
 
+`tests/check_lindblad.cpp` (23): the generator keeps the trace and Hermitian matrices, and a propagated state stays a state, for random Hamiltonians and jumps; spontaneous emission (the excited population e^{−γt}, the coherence, the spectrum {0, −γ, −γ/2 ± iω}, the lower level as the only stationary state, the gap γ/2); pure dephasing, whose stationary states are a space of dimension 2, reported as such; a driven atom at resonance (the stationary excited population Ω²/(γ² + 2Ω²) and the eigenvalues −γ/2 and −3γ/4 ± √(γ²/16 − Ω²) of Torrey 1949, which meet at γ = 4Ω); a damped oscillator from a coherent state (⟨a⟩ = α e^{−(κ/2 + iω)t}, ⟨a†a⟩ = |α|² e^{−κt}) and with a thermal bath (stationary ⟨a†a⟩ = n̄); two spins that do not interact, as the product of their states; the mean of quantum jumps of a driven, decaying atom against the master equation within its standard error, and a path of pure decay that jumps once at most.
+
 ## 5. Dependencies
 
-physis `dynamics`; calx `linalg` (through `dynamics`), and in the checks `quadrature` and `random`.
+physis `dynamics`; calx `linalg` (through `dynamics`, and directly in `lindblad.hpp`: the matrix exponential, eigenvalues and least squares) and `random` (the stream of a path of quantum jumps); in the checks `quadrature`.
 
 ## 6. References
 
@@ -35,6 +39,7 @@ physis `dynamics`; calx `linalg` (through `dynamics`), and in the checks `quadra
 - Plenio, M. B. and Knight, P. L. (1998), The quantum-jump approach to dissipative dynamics in quantum optics, *Rev. Mod. Phys.* 70, 101–144.
 - Cohen-Tannoudji, C. and Dalibard, J. (1986), Single-atom laser spectroscopy: looking for dark periods in fluorescence light, *Europhys. Lett.* 1, 441–448.
 - Breuer, H.-P. and Petruccione, F. (2002), *The Theory of Open Quantum Systems*, Oxford University Press.
+- Torrey, H. C. (1949), Transient nutations in nuclear magnetic resonance, *Phys. Rev.* 76, 1059–1068.
 
 ## 7. Open Questions
 

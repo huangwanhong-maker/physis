@@ -35,6 +35,7 @@ Each record captures one decision that shapes the structure, interfaces or tooli
 | [0025](0025-clipping-insets-and-rays.md) | Clipping, insets and rays: a lot's envelope and a ray toward the Sun | Accepted, provisionally |
 | [0026](0026-roofs-as-straight-skeletons.md) | Roofs as straight skeletons: the lower envelope of slabs over the motorcycle graph | Accepted, provisionally |
 | [0027](0027-a-stated-tolerance-for-kirchhoff-networks.md) | A stated tolerance for Kirchhoff networks | Accepted |
+| [0028](0028-open-quantum-systems-of-finite-dimension.md) | Open quantum systems of finite dimension: the GKSL generator as a matrix, its stationary state, spectrum and propagator, and quantum jumps | Accepted, provisionally |
 
 ## 2. Template
 
