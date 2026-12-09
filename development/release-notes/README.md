@@ -13,6 +13,7 @@ A running record, for readers, of what each commit made possible or better. It i
 
 | Date | Commits |
 |---|---|
+| [2026-12-10](2026-12-10.md) | The laws beneath every family of physical computing: optics and electromagnetism begun; delays and observers, flows, waves and heat, spin models and cascades, adaptive networks and sheaves, gene expression, registers of qubits, lattices, hysteresis and nematics |
 | [2026-11-13](2026-11-13.md) | Networks of conduits whose edges lose potential by any increasing law, by Todini and Pilati's global gradient algorithm; open quantum systems of any finite dimension; a tolerance a caller may state for Kirchhoff networks |
 | [2026-11-12](2026-11-12.md) | Roofs as straight skeletons |
 | [2026-11-11](2026-11-11.md) | Clipping, insets and rays |

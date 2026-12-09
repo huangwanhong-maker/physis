@@ -25,6 +25,9 @@ Discretisations that keep the structure of the continuous problem: d∘d = 0, St
 | `geometric.hpp` | `Coboundary` and `coboundary(X, k)` in every degree; `GeometricComplex`, `Measures` and `measure()` (lengths, vector areas, signed volumes, centroids); `Facets` and `facets()` (conormals, the cells behind and ahead, the boundary); `BoxComplex` (cells with their axes and least vertex; `find`, `locate`, `index`), `box_complex`, `uniform_box`, `refine` |
 | `cochain_field.hpp` | `CochainField` (a cochain on a box as a field: `pair` with chains, `coboundary`, evaluation in degrees 0 and $n$), `transfer(coarse, fine, k, c)` |
 | `hodge.hpp` | `Weights{edge, face}`, `HodgeOptions{method, dense_limit, tolerance}`; `hodge_decomposition(X, ω, W, options)` and `hodge_decompositions` (many at once) → `HodgeDecomposition{exact, coexact, harmonic, potential, curl, norms, sparse, iterations, residual}`; `harmonic_basis(X, W)`; `inner1`; `flow_decomposition(X, F, conductance, face_weights, options)` → `FlowDecomposition{driven, local, global, potential, circulation, energies, drop}` |
+| `adaptive_networks.hpp` | `AdaptationResponse`, `power_response`, `saturating_response`; `AdaptiveEdge`, `NetworkLoad`, `AdaptiveFlows`; `AdaptiveNetwork`, conductances that adapt to their flow on `kirchhoff.hpp` (`set_load`, `set_loads`, `set_source_sink`, `set_conductivity`, `hold`, `cut`, `release`, `flows`, `rate`, `step`, `step_euler`, `run`, `lyapunov`, `material`, `active_edges`, `cycle_rank`) (decision 0030, proposed) |
+| `contrastive.hpp` | `EnergySystem`, `OutputCost`, `EnergyMinimum`, `minimise_energy`; `equilibrium_propagation`, `coupled_learning`; `ResistorStates`, `ResistorLearningNetwork` on `kirchhoff.hpp` (`free_state`, `clamped_state`, `nudged_state`, `read`, `cost`, `cost_gradient`, `coupled_contrast`, `equilibrium_contrast`, `output_conductance`, `network`, `as_energy_system`) (decision 0030, proposed) |
+| `sheaves.hpp` | `CellularSheaf` (`add_edge`, `coboundary`, `laplacian`, `energy`, `spectrum` with its frustration and least positive eigenvalue, `h0`, `h1`, `global_sections`, `project_to_sections`, `diffuse`, `harmonic_extension`); `constant_sheaf`; `Transport`, `connection_sheaf` with orthogonal restriction maps (Hansen and Ghrist 2019; Singer and Wu 2012); [decision 0030](../development/decisions/0030-the-laws-beneath-every-family-of-physical-computing.md), proposed |
 
 ## 4. Checks
 
@@ -46,9 +49,15 @@ Discretisations that keep the structure of the continuous problem: d∘d = 0, St
 - **The transfer** to a refinement commuting with $d$ in every degree, and keeping a top cochain's total.
 - **Closed forms:** a circle's chord carrying its integral; the weighted cycle's harmonic part c/w_e; a triangle's integral ln 0.6, harmonic while unfilled and curvature once filled; Ohm's law on two parallel conductances.
 
+`tests/check_adaptive_networks.cpp` (22 checks): one tube relaxing to f(I₀)/γ in closed form, Runge–Kutta at order 4; Thomson's envelope ∂P/∂D_e = −L_e Q_e²/D_e² against differences; the Lyapunov function never rising for the power and saturating laws; at μ = 1 the tubes left open exactly the edges of morphe's Dijkstra path, with p_s − p_t its length (Bonifaci, Mehlhorn and Varma 2012); loops kept at μ = 0.5 and a spanning tree at μ = 1.5 on a grid; Murray's law at μ = 4/3; for μ > 1 a longer path started wider winning, against the claim that every μ > 1 finds the shortest path; sign symmetry; the saturating law's rest D* = f(I₀)/γ.
+
+`tests/check_sheaves.cpp` (16 checks): the constant sheaf's Laplacian D − A with dim H⁰ the components and dim H¹ = E − V + C; line sheaves of odd and even monodromy on a cycle; dim H⁰ − dim H¹ = dim C⁰ − dim C¹ on twenty random sheaves; the energy identity; a plane connection on an m-cycle with λ_min = 2 − 2 cos(θ/m); an SO(3) connection whose section is its holonomy's axis; harmonic extension on a path; diffusion to the projection onto H⁰.
+
+`tests/check_contrastive.cpp` (12 checks): the free and nudged states of a resistor network as minima of E = ½ Σ k Δv² found by Newton's method; the adjoint gradient against differences; equilibrium propagation's one-sided estimate at order 1 in β and its symmetric one at order 2 (Scellier and Bengio 2017); coupled learning's clamped state as a nudged state, its contrast tending to ∇C_H at order 1, and with one output H times the plain gradient; a step against the contrast lowering the cost; equilibrium propagation on cubic resistors against differences.
+
 ## 5. Dependencies
 
-morphe `topology` (CW complexes, homology with generators, products), `combinatorics` (spanning forests), `algebra`; physis `geometry` (vectors) and `fields` (cochain fields); calx `linalg` (dense solve, CSR, conjugate gradients). In the checks, calx `random` and `verification`.
+morphe `topology` (CW complexes, homology with generators, products), `combinatorics` (spanning forests), `algebra`; physis `geometry` (vectors) and `fields` (cochain fields); calx `linalg` (dense solve, CSR, conjugate gradients; Cholesky in `contrastive.hpp`) and `quadrature` (Gauss–Kronrod in `adaptive_networks.hpp`). In the checks, calx `random` and `verification`, and morphe's shortest paths.
 
 ## 6. References
 
@@ -57,6 +66,9 @@ morphe `topology` (CW complexes, homology with generators, products), `combinato
 - Lim, L.-H. (2020), Hodge Laplacians on graphs, *SIAM Review* 62, 685–715.
 - Jiang, X., Lim, L.-H., Yao, Y. and Ye, Y. (2011), Statistical ranking and combinatorial Hodge theory, *Math. Program.* 127, 203–244.
 - Kirchhoff, G. (1847), Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird, *Ann. Phys. Chem.* 72, 497–508.
+- Curry, J. (2014), *Sheaves, Cosheaves and Applications*, PhD thesis, University of Pennsylvania.
+- Hansen, J. and Ghrist, R. (2019), Toward a spectral theory of cellular sheaves, *J. Appl. Comput. Topol.* 3, 315–358.
+- Singer, A. and Wu, H.-T. (2012), Vector diffusion maps and the connection Laplacian, *Comm. Pure Appl. Math.* 65, 1067–1144.
 
 ## 7. Open Questions
 

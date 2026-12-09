@@ -1,0 +1,8 @@
+add_library(physis_electromagnetism INTERFACE)
+add_library(physis::electromagnetism ALIAS physis_electromagnetism)
+target_include_directories(physis_electromagnetism INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(physis_electromagnetism INTERFACE cxx_std_20)
+target_link_libraries(physis_electromagnetism INTERFACE physis::units calx::quadrature calx::random)
+if(PHYSIS_CHECKS)
+  calx_add_check(check_physis_magnetisation SOURCES tests/check_magnetisation.cpp LIBRARIES physis::electromagnetism)
+endif()

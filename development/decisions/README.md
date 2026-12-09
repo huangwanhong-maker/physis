@@ -37,6 +37,7 @@ Each record captures one decision that shapes the structure, interfaces or tooli
 | [0027](0027-a-stated-tolerance-for-kirchhoff-networks.md) | A stated tolerance for Kirchhoff networks | Accepted |
 | [0028](0028-open-quantum-systems-of-finite-dimension.md) | Open quantum systems of finite dimension: the GKSL generator as a matrix, its stationary state, spectrum and propagator, and quantum jumps | Accepted, provisionally |
 | [0029](0029-networks-of-conduits.md) | Networks of conduits with monotone laws: Kirchhoff's current law with an increasing loss on each edge (pipes, pumps), by Todini and Pilati's global gradient algorithm | Accepted, provisionally |
+| [0030](0030-the-laws-beneath-every-family-of-physical-computing.md) | The laws beneath every family of physical computing: the modules `optics` and `electromagnetism` begun, delays and observers, shallow and layered flows, heat beyond Fourier, spin models and Langevin dynamics, adaptive networks, gene expression, registers of qubits, lattices, hysteresis, nematics, sheaves and threshold cascades | Proposed |
 
 ## 2. Template
 

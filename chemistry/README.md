@@ -22,6 +22,9 @@ The laws by which reactions proceed, stated so that a domain names only its spec
 |---|---|
 | `kinetics.hpp` | `Reaction`, `Network`; `stoichiometric_matrix`, `conservation_laws`, `Balance`, `balance`; `mass_action`; `stochastic_constant`, `propensity`, `fire`, `drift`, `StateSpace`, `reachable`, `generator`, `absorption`, `gillespie`; `permute`, `image`, `symmetry_of` |
 | `reaction_diffusion.hpp` | `TuringModes`, `turing_growth`, `turing_modes` (on any graph's Laplacian); `TwoSpeciesTuring`, `turing_two_species`, `turing_two_species_growth` (closed forms); `path_laplacian`; `Pinning`, `mckean_pinning`, `mckean_front`, `mckean_rate`; `runge_kutta_4` (run-time sizes, provisional); `ReactionDiffusion` (mass action of a `Network` with diffusion on a graph: `rate`, `step`, `diffusive_step`) |
+| `gene_expression.hpp` | `hill_activation`, `hill_repression`, `hill_rate`, `hill_repression_gain`; `BirthDeath`, `NegativeBinomial`; `Telegraph`, Peccoud and Ycart's promoter (`mean`, `fano`, `burst_size`, `bursty_limit`, `network`, `generator`); `TwoStage`, `TwoStageMoments`, `two_stage_moments` (decision 0030, proposed) |
+| `pumping.hpp` | `Parameters`, `RateFamily`, `Loop`, `Edge`; `arrhenius_rates`; `static_current`, `stationary_gradient`; `pumping_connection`, `pumping_curvature`, `geometric_charge` (∮ A·dλ), `dynamic_current`; `CycleCharge`, `cycle_charge` (the exact master equation driven round a loop) (decision 0030, proposed) |
+| `timescales.hpp` | `FastSlow`: the slow manifold by Newton's method, whether it attracts, its first correction, the full and reduced steps and their Jacobians (`slow_manifold`, `attracting`, `first_correction`, `step_full`, `step_reduced`); `MichaelisMenten` in Segel and Slemrod's scaling (`michaelis_constant`, `epsilon`, `system`, `manifold`, `correction`) (decision 0030, proposed) |
 
 ## 4. Checks
 
@@ -41,9 +44,30 @@ The laws by which reactions proceed, stated so that a domain names only its spec
 - `rate` against `mass_action` and a dense L D c; the totals of a conserving network kept;
 - McKean's front, integrated from a step, at rest on the closed form with its interface sites at a₊ and a₋; no flip just inside the interval; invasion just outside.
 
+`tests/check_gene_expression.cpp` (19 checks):
+- Hill activation and repression summing to one, and a repressing promoter's logarithmic gain n α/(2(2α₀ + α)) at x = K;
+- the truncated birth–death chain's stationary law, solved by GTH, Poisson with Fano factor 1;
+- the telegraph promoter's mean and Fano factor against Peccoud and Ycart's closed forms;
+- the bursty limit's negative binomial within its O(1/β) error;
+- the two-stage protein Fano factor against the generator's moments by Dynkin's formula, and its constitutive limit 1 + b/(1 + κ);
+- Gillespie's method on the telegraph network within its Monte Carlo error.
+
+`tests/check_pumping.cpp` (15 checks):
+- a three-state switch of Arrhenius rates in detailed balance when frozen, its connection and curvature at the origin against closed forms;
+- the exact master equation's charge per period round a circle approaching the geometric charge as 1/T, Richardson's extrapolation equal to ∮ A·dλ;
+- Stokes's theorem; the loop run backwards; a loop that encloses no area;
+- the no-pumping theorem on a network of two cycles: no curvature with the barriers fixed, no connection with the energies fixed;
+- a driven ring's charge less its static current extrapolating to ∮ A·dλ.
+
+`tests/check_timescales.cpp` (9 checks):
+- the slow manifold of Michaelis and Menten's enzyme, c = e₀ s/(K_M + s), and its first correction in closed form;
+- the reduced flow against Lambert's W (Schnell and Mendoza 1997);
+- Tikhonov's O(ε) from an initial layer, and from the corrected manifold O(ε) at order 0 and O(ε²) at order 1;
+- a linear system's reduced field against `dynamics/elimination.hpp`'s Markovian limit.
+
 ## 5. Dependencies
 
-morphe `arithmetic` and `algebra` (rationals, the Smith form); calx `random`; calx `linalg` (the symmetric eigenproblem and general eigenvalues); calx `integrators` in the checks.
+morphe `arithmetic` and `algebra` (rationals, the Smith form); calx `random`; calx `linalg` (the symmetric eigenproblem and general eigenvalues); physis `statistical_mechanics` (`master_equation.hpp` in `pumping.hpp`) and `dynamics` (`flows.hpp` in `timescales.hpp`); in the checks calx `integrators`, physis `statistical_mechanics` (GTH) and `dynamics` (`elimination.hpp`).
 
 ## 6. References
 

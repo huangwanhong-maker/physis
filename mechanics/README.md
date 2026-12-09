@@ -23,6 +23,7 @@ The motion of bodies under forces, stated so that a domain names only its bodies
 | `variational.hpp` | `DiscreteLagrangian<N, L>` (midpoint, trapezoid; its value, $D_1$, $D_2$, $D_{12}$ by jets), `VariationalIntegrator` (Newton on the forced discrete Euler–Lagrange equations), `momentum`, `velocity` (the Legendre transform and its inverse), `energy`, `momentum_map`, `euclidean_action` |
 | `rigid_body.hpp` | `MassProperties`, `solid_box`, `point_mass`, `combine`, `principal_axes`; `RigidBodyState`, `Wrench`, `potential_wrench`, `potential_energy`, `place`, `angular_velocity`, `kinetic_energy`, `angular_momentum`; `RigidBodyIntegrator` (the Lie group variational integrator) |
 | `two_body.hpp` | `Elements`, `OrbitKind`; `elements(r, v, μ)`, `state(elements, μ)`, `perifocal_to_inertial`; `eccentric_anomaly`, `hyperbolic_anomaly`, `mean_anomaly`, `true_anomaly` and the conversions between anomalies; `stumpff`, `propagate(r, v, Δt, μ)`; `OrbitFrame`, `orbit_frame(kind, r, v, a, μ)` |
+| `lattices.hpp` | `Spring`, `Lattice`; `Hermitian`, `dynamical_matrix`, `HermitianEigen`, `hermitian_eigen` (by the real symmetric embedding), `frequencies`; `monatomic_chain`, `monatomic_frequency`, `diatomic_chain`, `diatomic_frequencies`, `diatomic_gap`, `diatomic_gap_decay`; `ssh_chain`, `ssh_frequencies`, `winding_number`, `EdgeMode`, `ssh_edge_mode`; `resonant_chain`, `effective_mass`, `negative_mass_band`; `honeycomb`, `valley_K1`, `berry_flux` (Fukui, Hatsugai and Suzuki's links); `Entry`, `Assembly`, `finite_chain`, `Modes`, `modes`, `response` (band LU under Rayleigh damping); `BistableChain` (`overdamped_speed`, `kink_speed`, `sound_speed`, `field`), `front_position` (decision 0030, proposed) |
 
 ## 4. Checks
 
@@ -49,9 +50,11 @@ The motion of bodies under forces, stated so that a domain names only its bodies
 
 `tests/check_two_body.cpp` (30 checks): elements against Vallado's own RV2COE at his Example 2-5 and 119 random orbits (to 10⁻¹²); round trips through every kind of orbit; Kepler's equation to rounding for e up to 0.999 and on hyperbolas, Barker's equation; propagation against calx's Dormand–Prince integration of the equations of motion (a low orbit, a Molniya orbit, a hyperbolic flyby, to 10⁻⁹ of the radius over a day), energy and angular momentum kept, a period returning the body to its place; the frames' orthonormality and their rates against central differences along the orbit. The reference values are made by `tests/make_fixtures.py` with python-sgp4's copy of Vallado's code.
 
+`tests/check_lattices.cpp` (22 checks): the monatomic and diatomic bands from the dynamical matrix against their closed forms, and the diatomic gap at θ = π; the two-spring chain's bands, its winding 1 for k₂ > k₁ and 0 otherwise, and on walls two edge modes at √((k₁ + k₂)/m) falling by −k₁/k₂ per cell, with none in the gap when k₁ > k₂; no band of the resonant chain within its band of negative effective mass; the honeycomb touching at K with equal masses and split there with unequal ones, its Berry flux 0 over the zone and within 0.05 of −1/2 about K and of +1/2 about K′; a damped oscillator's response, and a diatomic chain's falling by e^{−κ} per cell in its gap; a bistable front at Nagumo's speed on a fine chain and pinned on a coarse one, and the kink with mass tending to Nagumo's speed and staying below the speed of sound.
+
 ## 5. Dependencies
 
-physis `geometry` (rotations, motions and their rates); calx `differentiation` (jets) and `linalg` (small dense systems, the symmetric eigenproblem); calx `integrators` and `random`, and physis `field_theory`, in the checks.
+physis `geometry` (rotations, motions and their rates); calx `differentiation` (jets) and `linalg` (small dense systems, the symmetric eigenproblem; band LU in `lattices.hpp`); calx `integrators` and `random`, and physis `field_theory` and `dynamics`, in the checks.
 
 ## 6. References
 
