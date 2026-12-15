@@ -13,6 +13,7 @@ A running record, for readers, of what each commit made possible or better. It i
 
 | Date | Commits |
 |---|---|
+| [2026-12-15](2026-12-15.md) | Stars, black holes and the grey atmosphere: the degenerate Fermi gas and cold equations of state; stars in equilibrium, Newtonian and relativistic, with their heaviest member; orbits, light and the shadow about a Kerr black hole; the H-function and Milne's problem solved exactly |
 | [2026-12-10](2026-12-10.md) | The laws beneath every family of physical computing: optics and electromagnetism begun; delays and observers, flows, waves and heat, spin models and cascades, adaptive networks and sheaves, gene expression, registers of qubits, lattices, hysteresis and nematics |
 | [2026-11-13](2026-11-13.md) | Networks of conduits whose edges lose potential by any increasing law, by Todini and Pilati's global gradient algorithm; open quantum systems of any finite dimension; a tolerance a caller may state for Kirchhoff networks |
 | [2026-11-12](2026-11-12.md) | Roofs as straight skeletons |

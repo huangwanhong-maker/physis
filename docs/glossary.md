@@ -37,6 +37,9 @@
 | Fluxes of a balance law | J_f through a facet along its conormal, from the cell behind it to the cell ahead; a cell's energy changes by −h Σ_f σ(i, f) J_f | `continuum` |
 | Kinematic waves (decision 0016) | a link runs from its tail to its head; densities per metre of link, flows per second; a state holds each link's cells from tail to head; interface 0 at the tail, C at the head; a node's incoming and outgoing links, the rows and columns of its turning fractions β, in the order of the links' indices; boundary data read at the start of a step | `continuum` |
 | Graph Laplacian (decision 0016) | L = degree − adjacency (weighted, or divided by a spacing squared), symmetric positive semidefinite with zero row sums; diffusion enters as −L D c; a graph's transport flux F_e from an edge's first vertex to its second | `continuum`, `chemistry` |
+| Grey atmospheres (decision 0033) | τ the optical depth measured inward from the surface; μ = cos θ from the outward normal, 0 ≤ μ ≤ 1 for light leaving; the net flux σT_eff⁴ outward; intensities per steradian, so that the flux is 2π∫ I μ dμ | `radiation` |
+| Kerr orbits (decision 0032) | 0 ≤ a < M; a Sense prograde turns with the hole; α = −ξ/sin θ_o, so prograde photons appear at α < 0; a shadow's edge runs counter-clockwise from its prograde end | `gravitation` |
+| Cold barotropes (decision 0031) | written in H = (ε + P)/(ρc²) − 1, so that dP = ρc² dH at T = 0; ρ the rest-mass density, ε the energy density with the rest energy; a star integrated from its central H to H = 0, its surface; masses in geometric units μ = Gm/c² inside the integration, kg at the interface | `thermodynamics`, `gravitation` |
 | Markov jump processes (decision 0016) | k_ij the rate from i to j (the diagonal of the matrix ignored); distributions are row vectors, dp/dt = pQ; the stationary current J_ij = π_i k_ij − π_j k_ji; entropy production in units of k_B per unit time, relative entropies and mixing in nats | `statistical_mechanics` |
 | Fourier transform | to be fixed with the transforms of `analysis` and `discretisation` | — |
 
@@ -85,4 +88,21 @@
 | R, Π, Ω = J⁻¹Π | attitude (body → space), angular momentum and angular velocity in body axes | —, kg m²/s, s⁻¹ | `RigidBodyState::R, Pi`, `angular_velocity` |
 | J_d = ½ tr(J) I − J, F_k = R_kᵀ R_{k+1}, f | the nonstandard inertia; a step's relative rotation; its Cayley parameter, F = (I − f^)⁻¹(I + f^) | kg m², —, — | `RigidBodyIntegrator::cayley_step` |
 | f, M | a wrench: force (space) and moment about the centre (body axes) | N, N m | `Wrench`, `potential_wrench` |
+| x = p_F/(mc), λ = ħ/(mc), g | Fermi parameter, reduced Compton wavelength, degeneracy | —, m, — | `FermiGas`, `fermi_parameter` |
+| P, ε, ρ, H | pressure, energy density (with rest energy), rest-mass density, specific enthalpy less one | Pa, J m⁻³, kg m⁻³, — | `Barotrope::pressure`, `energy_density`, `rest_density`; the argument `h` |
+| K, Γ, a_i | a polytrope's constant and index, and a piece's constant of ε (Read et al. 2009, eq. 7) | SI (P = Kρ^Γ), —, — | `Polytrope`, `PiecewisePolytrope::Piece`, `a` |
+| μ_e | atomic mass units per electron | — | `DegenerateMatter::mu_e` |
+| c_s | adiabatic speed of sound, (c_s/c)² = dP/dε | m s⁻¹ (as a fraction of c) | `sound_speed_squared` |
+| θ, ξ, n, ξ₁, ω₁ | Lane–Emden function and radius, polytropic index, first zero, −ξ₁²θ′(ξ₁) | — | `LaneEmden::xi1`, `omega1` |
+| M, M₀, R, 2GM/(Rc²), z | gravitational mass, rest (baryon) mass, radius, compactness, surface redshift | kg, kg, m, —, — | `Star::mass`, `rest_mass`, `radius`, `compactness`, `surface_redshift` |
+| E, L, Ω | a circular orbit's energy per unit rest energy, angular momentum per unit mass and c, angular velocity dφ/d(ct) | —, m, m⁻¹ | `CircularOrbit` |
+| r_ph, r_mb, r_ms | the circular photon, marginally bound and innermost stable orbits | m | `equatorial_photon_orbit`, `marginally_bound_orbit`, `innermost_stable_orbit` |
+| ξ = L/E, η = Q/E², R(r) | a photon's constants (Q Carter's) and its radial potential | m, m², m⁴ | `PhotonOrbit`, `radial_potential` |
+| θ_o, α, β | an observer's colatitude from the spin axis, and celestial coordinates perpendicular to and along the projected axis | rad, m, m | `shadow`, `SkyPoint` |
+| ϖ₀ | single-scattering albedo, 0 < ϖ₀ ≤ 1 | dimensionless | `albedo` |
+| H(μ), α_n | Chandrasekhar's H-function for isotropic scattering, and its moments ∫₀¹ H μⁿ dμ | dimensionless | `h_function`, `h_moment` |
+| τ, μ | optical depth; direction cosine from the outward normal | dimensionless | `tau`, `mu` |
+| q(τ), q(∞) | Hopf's function, and Hopf's constant α₂/α₁ | dimensionless | `hopf_function`, `hopf_constant` |
+| T_eff, σ | effective temperature, defined by the net flux σT_eff⁴; Stefan and Boltzmann's constant | K, W m⁻² K⁻⁴ | `effective_temperature`, `stefan_boltzmann` |
+| u₁, u₂ | coefficients of the quadratic limb law 1 − u₁(1 − μ) − u₂(1 − μ)² | dimensionless | `QuadraticLimbLaw` |
 | K(x, y) = Cov(V(x), V(y)), Cov(B(x), B(y)) | the covariance of a random potential field's potential and field at two points | the coefficients' unit² (× m² for V) | `PotentialCovariance`, `TabulatedCovariance` |

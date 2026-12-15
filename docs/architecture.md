@@ -56,11 +56,11 @@ Physical dimensions form the free abelian group ℤ⁷ over the seven SI base un
 | `quantum_gravity` | `gauge`, `spacetime` (morphe `topology`) |
 | `electromagnetism` | `geometry`, `discretisation`, `gauge` |
 | `mechanics` | `geometry`, `discretisation`, `dynamics` |
-| `gravitation` | `geometry`, `mechanics`, `spacetime` |
+| `gravitation` | `geometry`, `mechanics`, `spacetime`, `thermodynamics` |
 | `thermodynamics` | `units` |
 | `continuum` | `geometry`, `discretisation`, `fields`, `thermodynamics` |
 | `chemistry` | `thermodynamics`, `continuum` |
-| `radiation` | `geometry`, `thermodynamics` |
+| `radiation` | `units`; `geometry` and `thermodynamics` when opacities come |
 
 Every module may also use calx and morphe. This table is provisional, and is revised as modules are written.
 
