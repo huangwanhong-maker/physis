@@ -1,0 +1,11 @@
+# control: linear regulators, the attitude of a body found, estimated and turned, and guidance (decision 0034).
+add_library(physis_control INTERFACE)
+add_library(physis::control ALIAS physis_control)
+target_include_directories(physis_control INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(physis_control INTERFACE cxx_std_20)
+target_link_libraries(physis_control INTERFACE physis::geometry calx::linalg calx::solvers calx::optimisation)
+if(PHYSIS_CHECKS)
+  calx_add_check(check_physis_linear_control SOURCES tests/check_linear.cpp LIBRARIES physis::control physis::mechanics)
+  calx_add_check(check_physis_attitude SOURCES tests/check_attitude.cpp LIBRARIES physis::control physis::dynamics calx::random)
+  calx_add_check(check_physis_guidance SOURCES tests/check_guidance.cpp LIBRARIES physis::control physis::dynamics)
+endif()

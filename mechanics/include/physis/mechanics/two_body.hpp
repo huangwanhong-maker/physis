@@ -19,7 +19,7 @@
 //
 // Propagation. A state is carried over a time Δt on any conic by universal variables: the
 // universal anomaly χ solves √μ Δt = χ³ c₃(ψ) + (r₀·v₀/√μ) χ² c₂(ψ) + r₀ χ (1 − ψ c₃(ψ)), ψ = χ²/a,
-// by Newton's method, and the Lagrange coefficients f, g, ḟ, ġ give the state (Vallado 2013,
+// by Newton's method held in a bracket, and the Lagrange coefficients f, g, ḟ, ġ give the state (Vallado 2013,
 // Algorithm 8, KEPLER; Battin 1999, §4.5), with the Stumpff functions c₂, c₃ by their series near
 // ψ = 0.
 //
@@ -201,19 +201,23 @@ inline double true_anomaly(double M, double e) {
 // ---- propagation by universal variables -----------------------------------------------------------------
 
 // The Stumpff functions c₂(ψ) = (1 − cos √ψ)/ψ and c₃(ψ) = (√ψ − sin √ψ)/√ψ³ (and their hyperbolic
-// continuations), by their series near ψ = 0.
+// continuations): by their series Σ (−ψ)ᵏ/(2k + 2)! and Σ (−ψ)ᵏ/(2k + 3)! for |ψ| ≤ 1, where the closed forms
+// lose digits to cancellation.
 inline void stumpff(double psi, double& c2, double& c3) {
-  if (psi > 1e-6) {
-    const double s = std::sqrt(psi);
-    c2 = (1 - std::cos(s)) / psi;
+  if (std::fabs(psi) <= 1) {
+    c2 = c3 = 0;
+    for (int k = 9; k >= 0; k--) {
+      c2 = (1 - psi * c2) / ((2 * k + 1) * (2 * k + 2));
+      c3 = (1 - psi * c3) / ((2 * k + 2) * (2 * k + 3));
+    }
+  } else if (psi > 0) {
+    const double s = std::sqrt(psi), h = std::sin(0.5 * s);
+    c2 = 2 * h * h / psi;
     c3 = (s - std::sin(s)) / (psi * s);
-  } else if (psi < -1e-6) {
-    const double s = std::sqrt(-psi);
-    c2 = (1 - std::cosh(s)) / psi;
-    c3 = (std::sinh(s) - s) / (-psi * s);
   } else {
-    c2 = 0.5 - psi / 24 + psi * psi / 720;
-    c3 = 1.0 / 6 - psi / 120 + psi * psi / 5040;
+    const double s = std::sqrt(-psi), h = std::sinh(0.5 * s);
+    c2 = -2 * h * h / psi;
+    c3 = (std::sinh(s) - s) / (-psi * s);
   }
 }
 
@@ -233,15 +237,29 @@ inline std::array<Vec3, 2> propagate(const Vec3& r0, const Vec3& v0, double dt, 
     const double w = std::atan(std::cbrt(std::tan(s)));
     chi = std::sqrt(p) * 2 / std::tan(2 * w);
   }
+  // √μ t(χ) increases everywhere (its derivative is r > 0): each value tried bounds the root on one side, and a step that
+  // leaves the bracket, or a value that overflows, is replaced by a bisection (or, with one bound, a doubling).
   double c2 = 0, c3 = 0, psi = 0, r = rn;
-  for (int k = 0; k < 100; k++) {
+  double below = dt > 0 ? 0 : -INFINITY, above = dt > 0 ? INFINITY : 0;
+  if (!std::isfinite(chi)) chi = sm * dt / rn;
+  for (int k = 0; k < 300; k++) {
     psi = chi * chi * alpha;
     stumpff(psi, c2, c3);
     r = chi * chi * c2 + rv / sm * chi * (1 - psi * c3) + rn * (1 - psi * c2);
-    const double t = chi * chi * chi * c3 + rv / sm * chi * chi * c2 + rn * chi * (1 - psi * c3);
-    const double d = (sm * dt - t) / r;
-    chi += d;
-    if (std::fabs(d) < 1e-13 * std::max(1.0, std::fabs(chi))) break;
+    const double t = chi * chi * chi * c3 + rv / sm * chi * chi * c2 + rn * chi * (1 - psi * c3), miss = sm * dt - t;
+    if (!std::isfinite(miss)) (chi > 0 ? above : below) = chi;
+    else if (miss > 0) below = chi;
+    else if (miss < 0) above = chi;
+    else break;
+    double next = chi + miss / r;
+    if (!(next > below && next < above)) {
+      if (std::isfinite(below) && std::isfinite(above)) next = 0.5 * (below + above);
+      else next = chi != 0 ? 2 * chi : sm * dt / rn;
+    }
+    const double d = next - chi;
+    if (next == chi || !(above - below > 0)) break;
+    chi = next;
+    if (std::fabs(d) < 1e-15 * std::fabs(chi)) break;
   }
   psi = chi * chi * alpha;
   stumpff(psi, c2, c3);

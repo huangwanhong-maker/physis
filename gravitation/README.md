@@ -1,6 +1,6 @@
-# gravitation: Self-Gravitating Matter in Equilibrium
+# gravitation: Bodies Under Gravity, and Matter That Holds Itself Up
 
-*Status: draft (2026-12-15): the Lane–Emden equation, and spherical stars of any cold barotrope in hydrostatic equilibrium, Newtonian or general relativistic, with their heaviest member ([decision 0031](../development/decisions/0031-cold-matter-and-stars-in-equilibrium.md), proposed); orbits and light about a Kerr black hole and the shadow it casts ([decision 0032](../development/decisions/0032-orbits-and-light-about-a-kerr-black-hole.md), proposed).* Potential theory, spherical-harmonic gravity fields and tidal potentials (whose present form is `analysis`'s potential fields, decision 0010), post-Newtonian dynamics, and images of light from matter about a hole (ray tracing with emission) are planned.
+*Status: draft (2026-12-15): the Lane–Emden equation, and spherical stars of any cold barotrope in hydrostatic equilibrium, Newtonian or general relativistic, with their heaviest member ([decision 0031](../development/decisions/0031-cold-matter-and-stars-in-equilibrium.md), proposed); orbits and light about a Kerr black hole and the shadow it casts ([decision 0032](../development/decisions/0032-orbits-and-light-about-a-kerr-black-hole.md), proposed); several bodies, bodies that are not points, post-Newtonian and secular motion (2026-12-17, [decision 0034](../development/decisions/0034-the-mechanics-of-flight-in-space.md), proposed).* Tidal potentials (potential fields in general are `analysis`'s, decision 0010), and images of light from matter about a hole (ray tracing with emission) are planned.
 
 ## 1. Purpose
 
@@ -8,6 +8,10 @@ The equilibria that gravity makes of matter, and the paths of matter and light a
 
 ## 2. Concepts
 
+- **Several bodies.** Their Newtonian motion by three methods, each for its own use: any configuration accurately (DOP853); a planetary system for long times, its energy bounded (Wisdom and Holman's symplectic map); a cluster in which any two may meet (Hermite's method). MEGNO tells a quiet motion from a chaotic one.
+- **Bodies that are not points.** A field outside a sphere by spherical harmonics, in Pines's form, which has no singularity at the poles; a homogeneous polyhedron in closed form, whose Laplacian also tells whether a point is inside.
+- **The first post-Newtonian order.** What general relativity adds to orbits, light and clocks in the Solar System, and what gravitational waves take from a pair.
+- **Secular motion.** Averaged over their revolutions, planets exchange shape and tilt as coupled oscillators: the theory of Laplace and Lagrange.
 - **The Lane–Emden equation.** The Newtonian equilibrium of a polytrope, ξ⁻²(ξ²θ′)′ = −θⁿ, whose first zero ξ₁ and ω₁ = −ξ₁²θ′(ξ₁) give a star's radius and mass (Chandrasekhar 1939, ch. IV). θ itself is taken as the independent variable, so the surface ends a fixed interval and no zero is searched for. y = ξ² and z = w^{2/3} make the centre analytic.
 - **Equilibria in the enthalpy.** Newtonian hydrostatic equilibrium, and the equations of Tolman (1939) and Oppenheimer and Volkoff (1939) in general relativity, integrated in a barotrope's enthalpy H from its central value to 0 (Lindblom 1992, §2). The surface is again the end of a fixed interval, and the integration stops at every break of a piecewise law. With r², μ^{2/3} and μ₀^{2/3} as the state (μ = Gm/c²), the centre is analytic. A star reports its gravitational and rest masses, its radius, compactness and surface redshift, and a profile.
 - **Orbits and light about a Kerr hole.** Equatorial circular orbits with their energy, angular momentum and angular velocity in closed form; the photon, marginally bound and innermost stable orbits, and the efficiency of a thin disc (Bardeen, Press and Teukolsky 1972). Spherical photon orbits and the shadow's edge on a distant observer's sky (Bardeen 1973; Teo 2003). The shadow's area and centroid are taken by quadrature, α increasing monotonically along the orbits. Seen from the equator, the shadow's height is 2√27 M at every spin. Seen from the axis of an extreme hole it is 4(1 + √2) M across.
@@ -18,6 +22,10 @@ The equilibria that gravity makes of matter, and the paths of matter and light a
 | Header | Content |
 |---|---|
 | `lane_emden.hpp` | `LaneEmdenPoint`, `LaneEmden` (`central_condensation`), `LaneEmdenOptions`, `lane_emden(n)`, `lane_emden_closed_form(n, ξ)` (n = 0, 1, 5); `PolytropicStar`, `polytropic_star` |
+| `n_body.hpp` | `MassPoint`, `System`, `integrals`, `to_centre_of_mass`; `NewtonianField<N>`, `move<N>`; `wisdom_holman`; `hermite`; `Megno`, `megno<N>`; `figure_eight`, `hill_stability_separation` |
+| `extended_body.hpp` | `GravityField`, `attraction<T>`; `Polyhedron` (`at`, `volume`); `roche_limit`, `synchronous_radius` |
+| `post_newtonian.hpp` | `relativistic_acceleration`, `frame_dragging_acceleration`, `einstein_infeld_hoffmann`; `periapsis_advance`, `lense_thirring_node_rate`, `geodetic_precession_rate`; `light_deflection`, `shapiro_delay`, `orbital_clock_rate`, `orbital_clock_periodic`; `radiation_decay`, `period_decay`, `merger_time` |
+| `secular.hpp` | `laplace_coefficient`; `Planet`, `LaplaceLagrange` |
 | `kerr.hpp` | `Sense`; `equatorial_photon_orbit`, `marginally_bound_orbit`, `innermost_stable_orbit`; `CircularOrbit`, `circular_orbit`, `radiative_efficiency`; `PhotonOrbit`, `spherical_photon_orbit`, `radial_potential`, `radial_potential_derivative`; `SkyPoint`, `Shadow`, `shadow` |
 | `equilibrium.hpp` | `Gravity` (Newtonian, relativistic); `Shell`, `Star` (`compactness`, `surface_redshift`), `EquilibriumOptions`, `equilibrium(eos, H_c, gravity)`; `HeaviestStar`, `maximum_mass`; `star_of_mass` |
 
@@ -47,12 +55,23 @@ The equilibria that gravity makes of matter, and the paths of matter and light a
 - the shadow: the circle of a = 0, the area by quadrature against the sampled edge, the equatorial extent and height, the near-axis circle, the extreme limits;
 - rays traced from 1000 M through the metric: photons just inside the edge fall in and those just outside escape.
 
+Decision 0034's, four programs:
+- `tests/check_n_body.cpp` (15): the integrals; the figure of eight closed after its period; the symplectic map of second order, its error in proportion to the planets' masses, its energy bounded and its path retraced; Hermite's scheme of fourth order; MEGNO on a quiet system and a crowded one.
+- `tests/check_extended_body.cpp` (17): harmonics against point masses whose coefficients are known, also at a pole; a cube's potential in closed form; Poisson's equation within and without.
+- `tests/check_post_newtonian.cpp` (16): Mercury's 42.98″ a century, in closed form and integrated; PSR B1913+16's periastron, loss of period and time left; the frame dragging of LAGEOS and Gravity Probe B; light at the Sun; the clocks of GPS.
+- `tests/check_secular.cpp` (10): Jupiter and Saturn as Murray and Dermott give them; two planets over a secular cycle against their motion integrated.
+
 ## 5. Dependencies
 
-`thermodynamics`, `spacetime` (G and c, the Kerr metric); calx's integrators, optimisation, solvers and quadrature; the checks also use `geometry`'s geodesics. The architecture's planned `geometry` and `mechanics` are not yet used.
+`thermodynamics`, `spacetime` (G and c, the Kerr metric), `mechanics` (Kepler's propagation in the symplectic map) and `dynamics`; calx's integrators, linear algebra, optimisation, solvers and quadrature; the checks also use `geometry`'s geodesics.
 
 ## 6. References
 
+- Wisdom, J. and Holman, M. (1991). Symplectic maps for the n-body problem. *Astron. J.* 102, 1528.
+- Werner, R. A. and Scheeres, D. J. (1997). Exterior gravitation of a polyhedron. *Celest. Mech. Dyn. Astron.* 65, 313.
+- Pines, S. (1973). Uniform representation of the gravitational potential and its derivatives. *AIAA J.* 11, 1508.
+- Murray, C. D. and Dermott, S. F. (1999). *Solar System Dynamics*, ch. 7. Cambridge.
+- Peters, P. C. (1964). Gravitational radiation and the motion of two point masses. *Phys. Rev.* 136, B1224.
 - Bardeen, J. M. (1973). Timelike and null geodesics in the Kerr metric. In C. DeWitt and B. S. DeWitt (eds.), *Black Holes (Les Houches 1972)*, 215. Gordon and Breach.
 - Bardeen, J. M., Press, W. H. and Teukolsky, S. A. (1972). Rotating black holes: locally nonrotating frames, energy extraction, and scalar synchrotron radiation. *ApJ* 178, 347.
 - Buchdahl, H. A. (1959). General relativistic fluid spheres. *Phys. Rev.* 116, 1027.
@@ -71,4 +90,4 @@ The equilibria that gravity makes of matter, and the paths of matter and light a
 - Radial stability beyond the turning point of the mass: the eigenvalues of radial pulsation (Chandrasekhar 1964), which would say which side of a maximum is stable without appeal to the turning-point theorem.
 - Rotating stars, tidal deformability (the Love number k₂) and the moment of inertia, the observables that Read et al. (2009) tabulate beside the mass and radius.
 - Images: light from emitting matter traced to an observer, which the observed rings of M87* and Sgr A* need, beyond the shadow's edge.
-- Whether potential theory moves here from `analysis` when spherical-harmonic gravity fields are written.
+- `analysis` holds potential fields outside a sphere in general (its magnetic use is planetary science's), and `extended_body.hpp` the gravity of one in Pines's form, for orbits: whether the two sums should become one.

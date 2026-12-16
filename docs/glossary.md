@@ -106,3 +106,12 @@
 | T_eff, σ | effective temperature, defined by the net flux σT_eff⁴; Stefan and Boltzmann's constant | K, W m⁻² K⁻⁴ | `effective_temperature`, `stefan_boltzmann` |
 | u₁, u₂ | coefficients of the quadratic limb law 1 − u₁(1 − μ) − u₂(1 − μ)² | dimensionless | `QuadraticLimbLaw` |
 | K(x, y) = Cov(V(x), V(y)), Cov(B(x), B(y)) | the covariance of a random potential field's potential and field at two points | the coefficients' unit² (× m² for V) | `PotentialCovariance`, `TabulatedCovariance` |
+| Φ(t, t₀) = ∂x(t)/∂x₀ | a flow's state transition matrix | mixed | `Transition::phi`, `KeplerTransition::phi` |
+| v∞, C₃ = v∞² | the hyperbolic excess velocity, and its square | m/s, m²/s² | `v_infinity` |
+| λ, x (Lambert) | ±√(1 − c/s), negative beyond half a turn; Izzo's variable, a = s/(2(1 − x²)) | — | `lambert`, `LambertSolution::x` |
+| B·T̂, B·R̂ | the aim's components in the plane normal to the incoming asymptote | m | `BPlane::BT`, `BR` |
+| μ, C (three bodies) | the mass ratio m₂/(m₁ + m₂), the smaller primary at x = 1 − μ; Jacobi's constant 2Ω − v², without μ(1 − μ) | — | `RestrictedThreeBody::mu`, `jacobi_constant` |
+| ν₁, ν₂ | a periodic orbit's stability indices ½(λ + 1/λ) | — | `PeriodicOrbit::index` |
+| p, f, g, h, k, L | modified equinoctial elements | m, —, —, —, —, rad | `Equinoctial` |
+| C̄_nm, S̄_nm | a gravity field's coefficients, fully normalised; U ≥ 0, the acceleration ∇U | — | `GravityField` |
+| Z, W | the zero-effort miss in place and in velocity | m, m/s | `zem_zev` |

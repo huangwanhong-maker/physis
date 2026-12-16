@@ -17,6 +17,7 @@ A dynamical system as an object: its state space, its flow, its events and what 
 | Header | Content |
 |---|---|
 | `linear.hpp` | `Propagator<N, M>`, `propagator(A, B, c, h, held, sizes)` |
+| `transition.hpp` | `flow`, `flow_through`, `flow_until`; `Transition`, `transition`, `transition_until`, `at_crossing`; `jacobian`: a field's flow with its derivative Φ, by calx's DOP853 and jets, with events and the differential of a Poincaré map (decision 0034, proposed) |
 | `hybrid.hpp` | The concepts `System`, `LinearFlow`, `NonlinearFlow`, `Gated`, `Hybrid`, `Settling`; `linear_propagator<S>`; `step<S>` by Euler, Heun, RK4, Dormand–Prince or Rush–Larsen with held components; `simulate<S>`, one trajectory with its events |
 | `delay.hpp` | `DelayIntegrator<F>`: one constant delay by the method of steps, RK4 with a cubic Hermite midpoint (`step`, `advance`, `stored`, `set_state`, `time`, `state`); `constant_history`; `hopf_frequency`, `hopf_gain`, the Hopf boundary of x′ = a x + b x(t − τ); `characteristic_root`, Newton on λ = a + b e^{−λτ} (decision 0030, proposed) |
 | `phase_oscillators.hpp` | `PhaseNetwork`: detunings, couplings, a bias and an injection of order m with its ramp; its field, `lyapunov`, `is_gradient`, `injection_at`; `binarise`, `discretise`, `distance_to_lock`, `phases_of`; `vertex_hessian`, `phase_hessian`, `equilibrium_near`; `noisy_step`; `adler_locked_phase`, `adler_slip_frequency`; provisional (decision 0030, proposed) |
@@ -26,6 +27,8 @@ A dynamical system as an object: its state space, its flow, its events and what 
 ## 4. Checks
 
 `tests/check_dynamics.cpp`: the propagator of a membrane and its synaptic current against the closed form at equal and unequal time constants, and with held components; scaling by the components' sizes against none; the events of an integrate-and-fire system on the grid against its closed-form first passage; Rush and Larsen's step, exact for frozen coefficients and of order one otherwise.
+
+`tests/check_transition.cpp` (8 checks): a linear field's Φ against its matrix exponential; the pendulum's against differences, its determinant 1; the derivative of a crossing against differences.
 
 `tests/check_delay.cpp` (12 checks): x′ = b x(t − τ) with a constant history reproduced to rounding on [0, 4τ], where its closed form is a polynomial the step integrates exactly, and order 4 beyond; the characteristic root of x′ = −x(t − 1) against Lambert's W₀(−1); a damped path's rate and frequency against the dominant root; the Hopf boundary in closed form at a = 0 and on the characteristic equation at a = −1, the path decaying at 0.95 b_H and growing at 1.05 b_H; Mackey and Glass's equation settling below its Hopf delay and oscillating above it.
 
