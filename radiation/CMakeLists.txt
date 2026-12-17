@@ -4,7 +4,7 @@ target_include_directories(physis_radiation INTERFACE ${CMAKE_CURRENT_SOURCE_DIR
 target_compile_features(physis_radiation INTERFACE cxx_std_20)
 target_link_libraries(physis_radiation INTERFACE physis::units calx::quadrature)
 if(PHYSIS_CHECKS)
-  foreach(check h_function milne)
+  foreach(check h_function milne planck)
     calx_add_check(check_physis_${check} SOURCES tests/check_${check}.cpp LIBRARIES physis::radiation)
     target_compile_definitions(check_physis_${check} PRIVATE PHYSIS_RADIATION_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
   endforeach()

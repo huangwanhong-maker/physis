@@ -13,6 +13,7 @@ A running record, for readers, of what each commit made possible or better. It i
 
 | Date | Commits |
 |---|---|
+| [2026-12-18](2026-12-18.md) | Physical models for the astronomy waves |
 | [2026-12-17](2026-12-17.md) | The mechanics of flight in space: transfers, encounters, low thrust and entry; three bodies and more; bodies that are not points; post-Newtonian and secular motion; control begun |
 | [2026-12-15](2026-12-15.md) | Stars, black holes and the grey atmosphere: the degenerate Fermi gas and cold equations of state; stars in equilibrium, Newtonian and relativistic, with their heaviest member; orbits, light and the shadow about a Kerr black hole; the H-function and Milne's problem solved exactly |
 | [2026-12-10](2026-12-10.md) | The laws beneath every family of physical computing: optics and electromagnetism begun; delays and observers, flows, waves and heat, spin models and cascades, adaptive networks and sheaves, gene expression, registers of qubits, lattices, hysteresis and nematics |
