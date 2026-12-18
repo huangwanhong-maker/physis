@@ -2,6 +2,8 @@
 
 *Status: draft ([decision 0030](../development/decisions/0030-the-laws-beneath-every-family-of-physical-computing.md), proposed): the magnetisation; Maxwell's equations, potentials and gauges, radiation and fields in media remain planned.* The plan, on complexes by discrete exterior calculus, is in [architecture §2](../docs/architecture.md).
 
+[Time-domain Maxwell fields](maxwell.md) use oriented cell complexes, including nonuniform boxes, conducting walls and passive materials. Examples cover wave propagation, cavity modes and conservation checks.
+
 ## 1. Purpose
 
 Electromagnetic fields and the matter that carries them. The module begins with the magnetisation, the first thing asked of it: the dynamics of a single-domain magnet, of chains of exchange-coupled spins and their spin waves, and of rigid magnetic textures, for the magnetic family of physical computing and for any science that needs a magnet's motion. A magnetisation's dynamics needs neither Maxwell's equations nor potentials in the macrospin limit, so these remain planned.
