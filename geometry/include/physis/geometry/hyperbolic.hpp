@@ -44,8 +44,16 @@ class PoincareBall {
   }
   static Real margin(const Vector& x) {
     check(x);
-    Real s=1;
-    for (Real a : x) s=std::fma(-a,a,s);
+    // Retain the product and subtraction errors. For points near the
+    // ideal boundary even extended precision may lose digits of 1-|x|².
+    Real s=1, correction=0;
+    for (Real a : x) {
+      if (std::abs(a)>=1) throw std::domain_error("hyperbolic: expected an interior point of the unit ball");
+      const Real p=a*a, next=s-p, delta=next-s;
+      correction+=((s-(next-delta))-(p+delta))+std::fma(-a,a,p);
+      s=next;
+    }
+    s+=correction;
     if (!(s>0)) throw std::domain_error("hyperbolic: expected an interior point of the unit ball");
     return s;
   }
@@ -192,25 +200,41 @@ class PoincareBall {
     return out;
   }
 
-  // Move x to the origin. The defect is twice the argument of a complex
-  // number determined by the radii and included angle in that plane.
-  double triangle_area(const Vector& x, const Vector& y, const Vector& z) const {
+  // Move the vertex opposite a longest Euclidean chord to the origin.
+  // This avoids differencing a close pair of images from a distant pivot.
+  double triangle_area(const Vector& p, const Vector& q, const Vector& r) const {
+    const auto square=[](const Vector& u, const Vector& v) {
+      Real d=0;
+      for (std::size_t i=0; i<n; ++i) {
+        const Real t=Real(u[i])-v[i];
+        d+=t*t;
+      }
+      return d;
+    };
+    const Real pq=square(p,q), qr=square(q,r), rp=square(r,p);
+    const std::size_t pivot=qr>=rp && qr>=pq ? 0 : (rp>=pq ? 1 : 2);
+    const std::array points{&p,&q,&r};
+    const auto& x=*points[pivot];
+    const auto& y=*points[(pivot+1)%3];
+    const auto& z=*points[(pivot+2)%3];
     const auto a=arc(x,y), b=arc(x,z);
     if (a.chord==0 || b.chord==0 || y==z) return 0;
-    Wide diff{}, sum{};
+    // In coordinates moving x to zero let u,v be the images of y,z.
+    // Then u+x=sx*(y-x+sy*x)/Dy. Form d=(v-u)/sx before subtracting
+    // nearly equal images and cancel sx from both arguments of atan2.
+    const Real Dy=a.chord*a.chord+a.sx*a.sy, Dz=b.chord*b.chord+b.sx*b.sy;
+    Wide d{};
     for (std::size_t i=0; i<n; ++i) {
-      diff[i]=a.u[i]-b.u[i];
-      sum[i]=a.u[i]+b.u[i];
+      const Real Y=((Real(y[i])-x[i])+a.sy*x[i])/Dy;
+      const Real Z=((Real(z[i])-x[i])+b.sy*x[i])/Dz;
+      d[i]=Z-Y;
     }
-    const Real r=std::tanh(a.half)*std::tanh(b.half);
-    const Real sin_angle=.5L*norm(diff)*norm(sum);
-    const auto complement=[](Real half) {
-      const Real q=std::exp(-2*half);
-      return 2*q/(1+q);
-    };
-    const Real d1=complement(a.half), d2=complement(b.half);
-    const Real den=(d1+d2-d1*d2)+.5L*r*product(diff,diff);
-    return finite(2.L*radius_*radius_*std::atan2(r*sin_angle,den));
+    Real wedge=0;
+    for (std::size_t i=0; i<n; ++i)
+      for (std::size_t j=i+1; j<n; ++j)
+        wedge=std::hypot(wedge,a.u[i]*d[j]-a.u[j]*d[i]);
+    const Real den=.5L*(a.sy/Dy+b.sy/Dz+a.sx*product(d,d));
+    return finite(2.L*radius_*radius_*std::atan2(std::tanh(a.half)*wedge,den));
   }
 
   // Hyperboloid of radius a, time coordinate first. Refuse a result

@@ -58,7 +58,7 @@ int main() {
           if (!G.connected() || G.degree() != 0) return;
           melonic++;
           for (const auto* H : {&Z2, &Z3, &S3}) {
-            const long long e = D == 3 ? static_cast<long long>(p) + 2 : 3 * static_cast<long long>(p) + 3;
+            const unsigned long long e = D == 3 ? p + 2 : 3 * p + 3;
             if (pq::gft_amplitude(G.two_complex(), *H) != Rational(morphe::arithmetic::pow(Integer(static_cast<long long>(H->order())), e))) bad++;
           }
         });

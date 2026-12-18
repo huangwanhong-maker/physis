@@ -65,6 +65,23 @@ $2a^2\operatorname{atan2}(r\sin\theta,1-r\cos\theta)$. A loop around a
 counterclockwise triangle in the disk rotates a vector clockwise by the
 area divided by $a^2$.
 
+For numerical stability the calculation uses the vertex $x$ opposite a
+longest Euclidean chord. Let $u,v$ be the images of $y,z$ upon moving $x$
+to the origin and put $D_y=\|y-x\|^2+s_xs_y$, with $D_z$ defined similarly.
+Direct subtraction of nearly equal unit tangents can give a spurious area
+even on a diameter. Instead compute
+
+$$
+d=\frac{v-u}{s_x}
+  =\frac{z-x+s_zx}{D_z}-\frac{y-x+s_yx}{D_y}.
+$$
+
+Since $1-\|u\|^2=s_xs_y/D_y$, the two arguments of the area formula,
+divided by their common factor $s_x$, are $\|u\wedge d\|$ and
+$(s_y/D_y+s_z/D_z+s_x\|d\|^2)/2$. The wedge norm uses all coordinate
+minors and costs $O(n^2)$. The ball margin $s_x$ uses compensated products
+and subtractions throughout the class.
+
 ## Weighted Fréchet means
 
 `frechet_mean(points,weights,tolerance,max_iterations)` minimizes half the
@@ -105,7 +122,7 @@ resolvable even when conversions or tangent directions are ill-conditioned.
 There is no quotient-space identification, tessellation or cut locus in
 this model.
 
-[42 checks](tests/check_hyperbolic.cpp) compare curvature against metric jets,
+[45 checks](tests/check_hyperbolic.cpp) compare curvature against metric jets,
 transport and geodesics against a separate RK4 integration of the Christoffel
 equations, lengths across three models, and triangle area against both angular
 defect and holonomy. A 512-step transport integration agrees to $2\times10^{-12}$
@@ -116,6 +133,18 @@ On four weighted points the unit-radius mean is approximately
 $(-0.08403438852627,-0.20342982473377)$ with variance $1.70270149338747$.
 The C++ tests also cover a zero iteration budget, invalid weights, nearby
 points and the last binary64 coordinate below 1 on a diameter.
+They also check a near-boundary diameter and all six permutations of two
+triangles with very small ball margins. For the latter, the independent
+unit-radius references use a complex coordinate at the origin. Pass
+binary64 values into mpmath to preserve the actual input points.
+
+```python
+import mpmath as mp
+mp.mp.dps = 90
+u = mp.mpc(.59999999999999987, .79999999999999993)
+for v in [mp.mpc(1./3, -.2), mp.mpc(.5999999999999998, .8)]:
+    print(2*abs(mp.arg(1 - mp.conj(u)*v)))
+```
 
 ## Methods in context
 

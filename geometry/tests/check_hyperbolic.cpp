@@ -104,6 +104,28 @@ void triangles(Suite& s) {
   s.check("Gauss-Bonnet triangle area",area-4*defect,5e-15);
   s.check("Area invariant under reordering",h.triangle_area(z,y,x)-area,1e-15);
   s.check("Degenerate triangle has no area",h.triangle_area(x,y,h.interpolate(x,y,.6)),1e-15);
+  // On a diameter the exact area vanishes even at the last few
+  // representable points. Direction subtraction used to produce 1e-3.
+  const P edge{.45359612142557726,.89120736006143531};
+  s.check("Near-boundary diameter remains collinear",
+          h.triangle_area(edge,{},P{edge[0]/2,edge[1]/2}),1e-14);
+  // At the origin the unit-radius area is 2 atan2(|det(u,v)|,1-u·v).
+  // Independent reference from the exact binary64 inputs at 90 digits.
+  const P u{.59999999999999987,.79999999999999993};
+  const auto permutations=[&](const P& v,double unit_area) {
+    const std::array vertices{P{},u,v};
+    std::array indices{0,1,2};
+    double deviation=0;
+    do {
+      const double result=h.triangle_area(vertices[indices[0]],vertices[indices[1]],vertices[indices[2]]);
+      deviation=std::max(deviation,std::abs(result-4*unit_area));
+    } while (std::next_permutation(indices.begin(),indices.end()));
+    return deviation;
+  };
+  s.check("All permutations with one near-boundary point",
+          permutations({1./3,-.2},.765797434091886665),2e-14);
+  s.check("All permutations with neighboring near-boundary points",
+          permutations({.5999999999999998,.8},1.1334584350470127),2e-14);
   auto w=h.parallel_transport(x,y,{1.,0.});
   w=h.parallel_transport(y,z,w);
   w=h.parallel_transport(z,x,w);
