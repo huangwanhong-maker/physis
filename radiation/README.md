@@ -1,6 +1,8 @@
 # radiation: Radiative Transfer
 
-*Status: draft (2026-12-15): Chandrasekhar's H-function for isotropic scattering at any albedo, the black body's total emission, and Milne's problem, the grey atmosphere in radiative equilibrium, solved exactly ([decision 0033](../development/decisions/0033-the-grey-atmosphere-and-the-h-function.md), proposed).* Transfer at each frequency, opacities, anisotropic and polarised scattering, the diffusion limit and transfer through moving media are planned.
+*Status: draft (2026-12-15): Chandrasekhar's H-function for isotropic scattering at any albedo, the black body's total emission, and Milne's problem, the grey atmosphere in radiative equilibrium, solved exactly ([decision 0033](../development/decisions/0033-the-grey-atmosphere-and-the-h-function.md), proposed).*
+
+[Polarized transfer](polarized_transfer.md) propagates the four Stokes components through moving media along a supplied ray. It includes absorption, emission, rotation, conversion and frequency shifts. Scattering between rays and opacity tables remain open.
 
 ## 1. Purpose
 
