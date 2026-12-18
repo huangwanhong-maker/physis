@@ -8,6 +8,8 @@
 
 [Bosonic bath memory](heom.md) adds scaled hierarchical equations of motion with Matsubara, Padé and damped-mode correlations, hierarchy-wide operations, connected spectra and convergence checks against QuTiP.
 
+The guide to [thermal generators and mean forces](thermal.md) compares energy-resolved and clustered Lindblad models, tracks heat and entropy production, and relates equilibrium conductance to current fluctuations. An oscillator example tests strong-coupling thermodynamics, local thermometry and transport as the cutoff increases.
+
 [Gaussian bosonic systems](gaussian.md) cover continuous and periodic open dynamics, homodyne measurements, entanglement and two-time spectra. [Continuous monitoring and feedback](gaussian_monitoring.md) gives finite-exposure likelihoods, conditional covariances and steady control costs.
 
 [Quantum measurement records](records.md) cover finite-dimensional counting and quadrature detection, noisy reports, feedback with classical memory, inference from later evidence and finite-time rare-event ensembles.
