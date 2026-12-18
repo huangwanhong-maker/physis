@@ -4,6 +4,8 @@
 
 [Matrix product states](matrix_product.md) support spin-chain observables, entanglement spectra, and real or imaginary time evolution with explicit truncation diagnostics.
 
+[Quantum memory](process_tensor.md) covers correlated initial states, multi-time interventions, process reconstruction and diagnostics for truncating a transfer tensor expansion.
+
 ## 1. Purpose
 
 Quantum states and their dynamics, closed and open, for the sciences that need them: quantum optics, quantum information, chemistry, and the quantum neuromorphic models of neuroscience.
