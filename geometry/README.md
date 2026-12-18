@@ -8,6 +8,8 @@
 
 [Jacobi fields](jacobi.md) propagate geodesic variations and transport frames. The optical projection measures magnification, orientation and angular diameter distance across caustics.
 
+[Local geodesic shooting](geodesic_shooting.md) uses the Jacobi differential, damping and grid refinement to solve endpoint conditions and flag singular rays.
+
 ## 1. Purpose
 
 The pseudo-Riemannian geometry of manifolds in charts, as the laws of physics are written in it: a metric stated once as code, and its connection, curvature and geodesics computed from it. `spacetime` builds its models on it; `continuum`, `gravitation` and `discretisation` will.

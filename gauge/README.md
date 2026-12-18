@@ -4,6 +4,8 @@
 
 [Wilson fermions](wilson_fermion.md) add matrix-free Dirac operators, propagators, boundary twists and meson correlators for four-dimensional gauge backgrounds.
 
+[Two-flavour hybrid Monte Carlo](pseudofermion.md) couples SU(2) gauge links to Wilson fermions with a pseudofermion field and a reversible molecular dynamics proposal.
+
 ## 1. Purpose
 
 Tools for research on gauge symmetry: a gauge field on any CW complex of morphe (lattice tori, surfaces given by words, dual 2-complexes of triangulations, the 2-complexes of coloured graphs), with a finite group, ℤ_N, U(1), SU(2) or SU(N); its Monte Carlo; its gauge-invariant observables; and the exact results against which all of it is checked.
