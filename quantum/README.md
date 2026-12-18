@@ -6,7 +6,7 @@
 
 [Quantum memory](process_tensor.md) covers correlated initial states, multi-time interventions, process reconstruction and diagnostics for truncating a transfer tensor expansion.
 
-[Gaussian bosonic systems](gaussian.md) cover continuous and periodic open dynamics, homodyne measurements, entanglement and two-time spectra.
+[Gaussian bosonic systems](gaussian.md) cover continuous and periodic open dynamics, homodyne measurements, entanglement and two-time spectra. [Continuous monitoring and feedback](gaussian_monitoring.md) gives finite-exposure likelihoods, conditional covariances and steady control costs.
 
 ## 1. Purpose
 
