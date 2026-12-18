@@ -2,6 +2,8 @@
 
 *Status: draft (2026-11-13): the open two-level system; open systems of any finite dimension ([decision 0028](../development/decisions/0028-open-quantum-systems-of-finite-dimension.md)).* Measurement, sparse generators for many qubits and mean-field closures are planned (the infrastructure's [map of the mathematics](https://github.com/huangwanhong-maker/The-Science-Infrastructures/blob/main/docs/mathematics.md), §5).
 
+[Matrix product states](matrix_product.md) support spin-chain observables, entanglement spectra, and real or imaginary time evolution with explicit truncation diagnostics.
+
 ## 1. Purpose
 
 Quantum states and their dynamics, closed and open, for the sciences that need them: quantum optics, quantum information, chemistry, and the quantum neuromorphic models of neuroscience.
