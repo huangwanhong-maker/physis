@@ -1,6 +1,6 @@
 # quantum: Quantum Theory
 
-*Status: draft (2026-11-13): the open two-level system; open systems of any finite dimension ([decision 0028](../development/decisions/0028-open-quantum-systems-of-finite-dimension.md)).* Measurement, sparse generators for many qubits and mean-field closures are planned (the infrastructure's [map of the mathematics](https://github.com/huangwanhong-maker/The-Science-Infrastructures/blob/main/docs/mathematics.md), §5).
+*Status: draft (2026-11-13): the open two-level system; open systems of any finite dimension ([decision 0028](../development/decisions/0028-open-quantum-systems-of-finite-dimension.md)).* Sparse generators for many qubits and mean-field closures are planned (the infrastructure's [map of the mathematics](https://github.com/huangwanhong-maker/The-Science-Infrastructures/blob/main/docs/mathematics.md), §5).
 
 [Matrix product states](matrix_product.md) support spin-chain observables, entanglement spectra, and real or imaginary time evolution with explicit truncation diagnostics.
 
@@ -9,6 +9,8 @@
 [Bosonic bath memory](heom.md) adds scaled hierarchical equations of motion with Matsubara, Padé and damped-mode correlations, hierarchy-wide operations, connected spectra and convergence checks against QuTiP.
 
 [Gaussian bosonic systems](gaussian.md) cover continuous and periodic open dynamics, homodyne measurements, entanglement and two-time spectra. [Continuous monitoring and feedback](gaussian_monitoring.md) gives finite-exposure likelihoods, conditional covariances and steady control costs.
+
+[Quantum measurement records](records.md) cover finite-dimensional counting and quadrature detection, noisy reports, feedback with classical memory, inference from later evidence and finite-time rare-event ensembles.
 
 ## 1. Purpose
 
@@ -27,6 +29,7 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 |---|---|
 | `two_level.hpp` | `TwoLevel` (Omega, Delta, gamma, gamma_phi); `exp2`, the exponential of a 2×2 complex matrix by Cayley and Hamilton; `effective_hamiltonian`, `no_jump_propagator`; `Bloch`, the master equation as a linear system; `stationary`, `excited`, `emission_rate` |
 | `lindblad.hpp` | `Operator` (a complex matrix) with `dagger`, `trace`, `kron`, `power`, `expectation`; `pauli_x`, `pauli_y`, `pauli_z`, `lowering`, `annihilation(n)`, `basis_state`, `pure_state`; `exponential`; `Lindbladian`, `lindbladian(H, jumps)`; `spectrum`; `stationary` → `Stationary{state, dimension, gap}`; `evolved`, `propagator`, `stepped`; `purity`; `jump_path` → `JumpPath`, a pure state with its jumps (decision 0028) |
+| [`records.hpp`](include/physis/quantum/records.hpp) | `records::Instrument`, `count_bins`, `weak_step`, readout and control, filtering, retrodiction, additive statistics, Doob transform and field calibration ([guide](records.md)) |
 | `registers.hpp` | `Gate1`, `Gate2`; namespace `gates` (`identity`, `x`, `y`, `z`, `h`, `s`, `t`, `phase`, `rx`, `ry`, `rz`, `product`, `adjoint`, `controlled`, `cnot`, `cz`, `swap`); `PauliMasks`, `pauli_masks`, `pauli_phase`, `pauli_operator`; namespace `local_channels` (`amplitude_damping`, `dephasing`, `depolarising`, `bit_flip`); `StateRegister` (`apply`, `apply_pauli`, `expectation`, `probability_one`, `probabilities`, `measure`, `sample`, `density`, `reduced`), `overlap`; `DensityRegister` (`apply`, `channel`, `replace`, `reset`, `expectation`, `zz`, `measure`, `sample`, `reduced`); `operator_of` (decision 0030, proposed) |
 | `spin_models.hpp` | `PauliTerm`, `PauliSum`, `pauli_product`, `PauliMap`, `as_map`, `commutator`, `coefficient_norm`, `apply`, `energy`, `dense`; `Spectrum`, `diagonalise`, `evolve_exactly`, `propagator_of`; `apply_pauli_rotation`, `trotter_step`, `evolve_by_product_formula`, `product_formula_error_bound`; `transverse_field_ising_chain`, `transverse_field_ising_ground_energy`, `ising_with_couplings`, `xxz_chain`, `xx_open_ground_energy`; `Atom`, `van_der_waals`, `blockade_radius`, `rydberg_diagonal`, `rydberg_drive`, `rydberg`; `matrix_product`, `LocalRates`, `OpenSpinEvolution` (decision 0030, proposed) |
 
@@ -39,6 +42,8 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 `tests/check_registers.cpp` (12): gate identities (HZH = X, S² = Z, T² = S, CNOT through CZ, SWAP from three CNOTs) on a random state; Pauli expectations in place against Kronecker products; the density and state registers after one random circuit; a local Kraus channel against `kraus_apply`, the depolarising channel shrinking the Bloch vector by 1 − p; partial traces against `partial_trace_a` and `partial_trace_b`; the entanglement entropies of Bell, GHZ, W and product states; reset of one qubit of a Bell pair; teleportation over 400 runs; measurement's frequencies and collapse.
 
 `tests/check_spin_models.cpp` (18): the transverse-field Ising ring's ground energy against the free-fermion sum (Pfeuty 1970); the open XX chain against its single-particle energies; the Heisenberg ring of four, and [H, Σ Z_i] = 0; the Pauli algebra and dense matrices against Kronecker products, the Rydberg diagonal bit by bit; one atom driven as sin²(Ωt/2), and two atoms within the blockade driven at √2 Ω to within 4(Ω/V)²; exact evolution keeping ⟨H⟩, the second-order product formula at order 2 and below the commutator bound of Childs et al. (2021); open evolution by Strang splitting against the exact GKSL propagator at order 2, with a qubit's T₁ and T₂.
+
+[The record checks](tests/check_records.cpp) compare 243 word probabilities under a change of measure and verify the continuous homodyne limit against an [independent QuTiP and SciPy calculation](tests/reference_records.py).
 
 ## 5. Dependencies
 
