@@ -10,6 +10,8 @@
 
 [Whitney forms](whitney.md) give compatible mass matrices, products, Hodge decompositions and spectra for absolute or relative boundary conditions. [Vector heat](vector_heat.md) transports tangent vectors and direction fields across a surface and reports ambiguous directions.
 
+[Surface bending](bending.md) measures signed hinge curvature and conformal circle angles on closed meshes. Shape derivatives, constrained energy descent and a small-mesh spectrum quantify the effects of changing the embedding. Gaussian error propagation estimates sensitivity to uncertain vertex positions.
+
 [Disk parameterization](parameterization.md) fits harmonic or least-squares conformal maps, checks distortion and overlap, and maps planar samples back to the surface.
 
 [Jacobi fields](jacobi.md) propagate geodesic variations and transport frames. The optical projection measures magnification, orientation and angular diameter distance across caustics.
