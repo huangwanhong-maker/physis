@@ -2,6 +2,8 @@
 
 *Status: draft (2026-10-24): lattice gauge theory on 2-complexes, with a coupling for each 2-cell and links fixed at will; its Monte Carlo, observables and exact results; the exact contraction of ℤ₂ theories with their derivatives ([decision 0007](../development/decisions/0007-exact-z2-contraction-and-finite-heat-bath.md)).* Connections and curvature in the continuum, strong-coupling expansions beyond two dimensions, fermions, BF and Chern–Simons theories as field theories, and gauge theories in four dimensions at scale are planned ([decision 0005](../development/decisions/0005-symmetry-spacetime-fields-and-gauge.md)).
 
+[Wilson fermions](wilson_fermion.md) add matrix-free Dirac operators, propagators, boundary twists and meson correlators for four-dimensional gauge backgrounds.
+
 ## 1. Purpose
 
 Tools for research on gauge symmetry: a gauge field on any CW complex of morphe (lattice tori, surfaces given by words, dual 2-complexes of triangulations, the 2-complexes of coloured graphs), with a finite group, ℤ_N, U(1), SU(2) or SU(N); its Monte Carlo; its gauge-invariant observables; and the exact results against which all of it is checked.
