@@ -12,6 +12,8 @@
 
 [Quantum measurement records](records.md) cover finite-dimensional counting and quadrature detection, noisy reports, feedback with classical memory, inference from later evidence and finite-time rare-event ensembles.
 
+[Stationary currents](currents.md) connect relaxation modes to ordered cross correlations, noise spectra, periodically sampled counts and long-time cumulants. Multiple outputs can report the same event.
+
 ## 1. Purpose
 
 Quantum states and their dynamics, closed and open, for the sciences that need them: quantum optics, quantum information, chemistry, and the quantum neuromorphic models of neuroscience.
@@ -29,6 +31,7 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 |---|---|
 | `two_level.hpp` | `TwoLevel` (Omega, Delta, gamma, gamma_phi); `exp2`, the exponential of a 2×2 complex matrix by Cayley and Hamilton; `effective_hamiltonian`, `no_jump_propagator`; `Bloch`, the master equation as a linear system; `stationary`, `excited`, `emission_rate` |
 | `lindblad.hpp` | `Operator` (a complex matrix) with `dagger`, `trace`, `kron`, `power`, `expectation`; `pauli_x`, `pauli_y`, `pauli_z`, `lowering`, `annihilation(n)`, `basis_state`, `pure_state`; `exponential`; `Lindbladian`, `lindbladian(H, jumps)`; `spectrum`; `stationary` → `Stationary{state, dimension, gap}`; `evolved`, `propagator`, `stepped`; `purity`; `jump_path` → `JumpPath`, a pure state with its jumps (decision 0028) |
+| [`currents.hpp`](include/physis/quantum/currents.hpp) | `open::currents::Monitor` for signed jump reports, shot noise, finite gates, continuous and discrete spectra and cumulants through order eight |
 | [`records.hpp`](include/physis/quantum/records.hpp) | `records::Instrument`, `count_bins`, `weak_step`, readout and control, filtering, retrodiction, additive statistics, Doob transform and field calibration ([guide](records.md)) |
 | `registers.hpp` | `Gate1`, `Gate2`; namespace `gates` (`identity`, `x`, `y`, `z`, `h`, `s`, `t`, `phase`, `rx`, `ry`, `rz`, `product`, `adjoint`, `controlled`, `cnot`, `cz`, `swap`); `PauliMasks`, `pauli_masks`, `pauli_phase`, `pauli_operator`; namespace `local_channels` (`amplitude_damping`, `dephasing`, `depolarising`, `bit_flip`); `StateRegister` (`apply`, `apply_pauli`, `expectation`, `probability_one`, `probabilities`, `measure`, `sample`, `density`, `reduced`), `overlap`; `DensityRegister` (`apply`, `channel`, `replace`, `reset`, `expectation`, `zz`, `measure`, `sample`, `reduced`); `operator_of` (decision 0030, proposed) |
 | `spin_models.hpp` | `PauliTerm`, `PauliSum`, `pauli_product`, `PauliMap`, `as_map`, `commutator`, `coefficient_norm`, `apply`, `energy`, `dense`; `Spectrum`, `diagonalise`, `evolve_exactly`, `propagator_of`; `apply_pauli_rotation`, `trotter_step`, `evolve_by_product_formula`, `product_formula_error_bound`; `transverse_field_ising_chain`, `transverse_field_ising_ground_energy`, `ising_with_couplings`, `xxz_chain`, `xx_open_ground_energy`; `Atom`, `van_der_waals`, `blockade_radius`, `rydberg_diagonal`, `rydberg_drive`, `rydberg`; `matrix_product`, `LocalRates`, `OpenSpinEvolution` (decision 0030, proposed) |
