@@ -4,7 +4,7 @@
 
 [Covariant derivatives](covariant.md) and [Kähler geometry](kahler.md) extend the smooth metric tools. [Surface geometry](surface_geometry.md) covers cotangent operators, curvature and heat distances on triangle meshes. [Hyperbolic geometry](hyperbolic.md) covers model conversions, geodesics, parallel transport, holonomy and weighted means.
 
-[Surface periods](periods.md) construct integral cycles, harmonic forms and energy-minimizing flat torus coordinates on closed meshes.
+[Surface periods](periods.md) construct integral cycles, harmonic forms and energy-minimizing flat torus coordinates on closed meshes. [Elliptic functions on a flat torus](flat_torus.md) evaluate Weierstrass functions, lattice invariants and the periodic Green potential in these coordinates.
 
 [Disk parameterization](parameterization.md) fits harmonic or least-squares conformal maps, checks distortion and overlap, and maps planar samples back to the surface.
 
