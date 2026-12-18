@@ -4,6 +4,8 @@
 
 [Causal dynamical triangulations](causal_triangulation.md) give exact strip propagators, conditional length profiles and independent cylinder samples in 1+1 dimensions.
 
+[Fixed-area cylinders](fixed_area.md) couple the exact geometry count to finite Ising partition sums, with both quenched and annealed averages.
+
 ## 1. Purpose
 
 The approaches to quantum gravity in which geometry is summed over as combinatorial structure: spin foams, which are lattice gauge theories on 2-complexes; group field theories, whose Feynman graphs generate those 2-complexes; and the matrix and tensor models of random geometry, their simplest instances. The complexes are morphe's (`topology`: simplicial complexes, coloured graphs, CW complexes); the groups and their recoupling theory are physis `symmetry`'s.
