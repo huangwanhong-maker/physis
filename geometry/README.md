@@ -6,6 +6,8 @@
 
 [Surface periods](periods.md) construct integral cycles, harmonic forms and energy-minimizing flat torus coordinates on closed meshes. [Elliptic functions on a flat torus](flat_torus.md) evaluate Weierstrass functions, lattice invariants and the periodic Green potential in these coordinates.
 
+[Whitney forms](whitney.md) give compatible mass matrices, products, Hodge decompositions and spectra for absolute or relative boundary conditions. [Vector heat](vector_heat.md) transports tangent vectors and direction fields across a surface and reports ambiguous directions.
+
 [Disk parameterization](parameterization.md) fits harmonic or least-squares conformal maps, checks distortion and overlap, and maps planar samples back to the surface.
 
 [Jacobi fields](jacobi.md) propagate geodesic variations and transport frames. The optical projection measures magnification, orientation and angular diameter distance across caustics.
