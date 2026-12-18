@@ -1,6 +1,6 @@
 # geometry: Metrics, Curvature and Geodesics
 
-*Status: draft (2026-10-28): metrics, curvature, geodesics* ([decision 0005](../development/decisions/0005-symmetry-spacetime-fields-and-gauge.md)); *rotations, moving frames and the frame graph with its holonomy* ([decision 0009](../development/decisions/0009-rotations-frames-and-the-two-body-problem.md)). Euclidean, affine, projective, spherical and ellipsoidal geometry, connections other than Levi-Civita's, differential forms, information geometry and map projections are planned (the ellipsoid's own geodesics and projections are geodesy's, which names the Earth's figure).
+*Status: draft (2026-10-28): metrics, curvature, geodesics* ([decision 0005](../development/decisions/0005-symmetry-spacetime-fields-and-gauge.md)); *rotations, moving frames and the frame graph with its holonomy* ([decision 0009](../development/decisions/0009-rotations-frames-and-the-two-body-problem.md)). Euclidean, affine, projective, spherical and ellipsoidal geometry, nonmetric connections, general exterior calculus in smooth charts, information geometry and map projections are planned (the ellipsoid's own geodesics and projections are geodesy's, which names the Earth's figure).
 
 [Covariant derivatives](covariant.md) and [Kähler geometry](kahler.md) extend the smooth metric tools. [Surface geometry](surface_geometry.md) covers cotangent operators, curvature and heat distances on triangle meshes. [Hyperbolic geometry](hyperbolic.md) covers model conversions, geodesics, parallel transport, holonomy and weighted means.
 
@@ -9,6 +9,8 @@
 [Higher-genus period matrices and theta functions](jacobian.md) put a symplectic marking on closed meshes, normalize the harmonic Hodge star and compute Abel integrals. A shifted lattice sum evaluates Riemann theta functions, half-characteristics and derivatives.
 
 [Whitney forms](whitney.md) give compatible mass matrices, products, Hodge decompositions and spectra for absolute or relative boundary conditions. [Vector heat](vector_heat.md) transports tangent vectors and direction fields across a surface and reports ambiguous directions.
+
+[Cartan geometry](cartan.md) computes moving coframes, torsion, characteristic forms and spinor derivatives. It develops paths into a tangent space, transports gyroscopes and measures tidal fields in an observer’s frame. Worked cases include characteristic numbers of the complex projective plane and geodetic precession.
 
 [Surface bending](bending.md) measures signed hinge curvature and conformal circle angles on closed meshes. Shape derivatives, constrained energy descent and a small-mesh spectrum quantify the effects of changing the embedding. Gaussian error propagation estimates sensitivity to uncertain vertex positions.
 
@@ -64,6 +66,6 @@ calx `differentiation` (jets) and `integrators`; physis `symmetry` (SU(2)).
 
 ## 7. Open Questions
 
-1. Frames (tetrads) and Cartan's structure equations beside coordinate components, for spinors and for numerical relativity.
+1. Global spin structures, lifts of transition maps and consistent transport across chart boundaries.
 2. Charts as objects with explicit transition maps, and tensors that carry their chart.
 3. Geodesic events (horizons, turning points) located by root finding rather than by the caller.

@@ -4,7 +4,12 @@ target_include_directories(physis_geometry INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}
 target_compile_features(physis_geometry INTERFACE cxx_std_20)
 target_link_libraries(physis_geometry INTERFACE calx::differentiation calx::integrators physis::symmetry
                       calx::linalg physis::computational_geometry)
+add_executable(example_physis_cartan EXCLUDE_FROM_ALL examples/cartan_geometry.cpp)
+target_link_libraries(example_physis_cartan PRIVATE physis::geometry)
 if(PHYSIS_CHECKS)
+  foreach(topic IN ITEMS cartan cartan_forms spin_connection development observer_tides circular_holonomy)
+    calx_add_check(check_physis_${topic} SOURCES tests/check_${topic}.cpp LIBRARIES physis::geometry)
+  endforeach()
   calx_add_check(check_physis_geometry SOURCES tests/check_geometry.cpp LIBRARIES physis::geometry)
   calx_add_check(check_physis_frames SOURCES tests/check_frames.cpp LIBRARIES physis::geometry calx::random)
   calx_add_check(check_physis_covariant SOURCES tests/check_covariant.cpp LIBRARIES physis::geometry)
