@@ -2,7 +2,7 @@
 
 *Status: draft (2026-12-15): Chandrasekhar's H-function for isotropic scattering at any albedo, the black body's total emission, and Milne's problem, the grey atmosphere in radiative equilibrium, solved exactly ([decision 0033](../development/decisions/0033-the-grey-atmosphere-and-the-h-function.md), proposed).*
 
-[Polarized transfer](polarized_transfer.md) propagates the four Stokes components through moving media along a supplied ray. It includes absorption, emission, rotation, conversion and frequency shifts. Scattering between rays and opacity tables remain open.
+[Polarized transfer](polarized_transfer.md) propagates the four Stokes components through moving media along a supplied ray. It includes absorption, emission, rotation, conversion and frequency shifts. [Geodesic transfer](geodesic_transfer.md) constructs these segments from the observer frame, curved spacetime and moving fluid. Scattering between rays and opacity tables remain open.
 
 ## 1. Purpose
 
