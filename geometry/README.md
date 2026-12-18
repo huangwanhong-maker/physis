@@ -4,6 +4,8 @@
 
 [Covariant derivatives](covariant.md) and [Kähler geometry](kahler.md) extend the smooth metric tools. [Surface geometry](surface_geometry.md) covers cotangent operators, curvature and heat distances on triangle meshes. [Hyperbolic geometry](hyperbolic.md) covers model conversions, geodesics, parallel transport, holonomy and weighted means.
 
+[Surface periods](periods.md) construct integral cycles, harmonic forms and energy-minimizing flat torus coordinates on closed meshes.
+
 [Disk parameterization](parameterization.md) fits harmonic or least-squares conformal maps, checks distortion and overlap, and maps planar samples back to the surface.
 
 [Jacobi fields](jacobi.md) propagate geodesic variations and transport frames. The optical projection measures magnification, orientation and angular diameter distance across caustics.
