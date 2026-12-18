@@ -2,6 +2,8 @@
 
 *Status: draft (2026-10-23): group field theories, spin foams, random geometries and condensates ([decision 0006](../development/decisions/0006-the-generation-of-spacetime-by-field-theories.md)); the Turaev–Viro state sum on triangulated 3-manifolds; BF theory with finite groups on 2-complexes; the Feynman expansion of coloured tensor models and group field theories; matrix models and the Harer–Zagier numbers.* Spin networks evaluated in general, the Barrett–Crane and EPRL spin foams, causal dynamical triangulations, causal-set dynamics and the condensates of group field theory are planned ([decision 0005](../development/decisions/0005-symmetry-spacetime-fields-and-gauge.md)).
 
+[Causal dynamical triangulations](causal_triangulation.md) give exact strip propagators, conditional length profiles and independent cylinder samples in 1+1 dimensions.
+
 ## 1. Purpose
 
 The approaches to quantum gravity in which geometry is summed over as combinatorial structure: spin foams, which are lattice gauge theories on 2-complexes; group field theories, whose Feynman graphs generate those 2-complexes; and the matrix and tensor models of random geometry, their simplest instances. The complexes are morphe's (`topology`: simplicial complexes, coloured graphs, CW complexes); the groups and their recoupling theory are physis `symmetry`'s.
