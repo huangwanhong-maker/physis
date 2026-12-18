@@ -40,6 +40,27 @@ void dispersion(Suite& s) {
   s.check("Jeans growth",std::abs(dispersion_mode(.5,-1,warm,{0,.7}).omega-C(0,jeans)),2e-12);
   s.check("two-stream instability",std::abs(dispersion_mode(.5,1,beams,{0,.3}).omega-C(0,two_stream)),2e-12);
   s.check("Jeans threshold",std::abs(response(1.,0.,-1.,warm).value),1e-14);
+  // Independent SciPy wofz references in every quadrant and at the switch.
+  struct Point { C z, f, df; };
+  constexpr Point refs[]{
+    {{7.99,.04},{-.00802308468731261,8.233318171463853e-5},{.002058107060072867,-3.1956605532883686e-5}},
+    {{-7.99,-.04},{-.00802308468731261,8.233318171463853e-5},{-.002058107060072867,3.1956605532883686e-5}},
+    {{0,7.99},{.007654881084752985,0},{0,.0018733881148647047}},
+    {{0,-6},{9.169750749395606e16,0},{0,1.1156530078431322e18}},
+    {{5.5,-5.7},{212.2322867255422,156.5906415497047},{-4115.397569972157,729.8689676789236}},
+    {{1.4,-.01},{-.2855853182092367,.35083832568431506},{-.1273961545695942,-.7440317733560544}},
+    {{-1.2,3.1},{.03235720089980221,-.02533755263686488},{.018539564023266758,.012792218171922609}},
+    {{8.,0.},{-.008003179320854148,2.2741446312617105e-27},{.002050471718559599,-3.6102046021279653e-26}}};
+  double max_value=0,max_slope=0;
+  for (const auto& p : refs) {
+    const auto result=detail::bracket(p.z);
+    max_value=std::max(max_value,std::abs(result.value-p.f)/(1.+std::abs(p.f)));
+    max_slope=std::max(max_slope,std::abs(result.derivative-p.df)/(1.+std::abs(p.df)));
+  }
+  s.check("analytic continuation, SciPy",max_value,3e-14);
+  s.check("analytic slope near the asymptotic switch",max_slope,4e-13);
+  s.check("exponentially small Landau residue on the real axis",
+          detail::bracket({7.999,0}).value.imag()/2.3105324311043986e-27-1.,3e-14);
   const auto fast=dispersion_mode(.064,1,warm,{1.01,0.});
   s.check("large-phase-speed asymptotics",fast.omega.real()-1.006176110583552,2e-12);
   const auto cold=response(.5,1.2,1.,std::array{Maxwellian{1.,0.,1e-8}});

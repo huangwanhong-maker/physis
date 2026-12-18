@@ -2,7 +2,6 @@
 // See vlasov_poisson.md for normalisations, boundary effects and checks.
 #pragma once
 
-#include <calx/special_functions/faddeeva.hpp>
 #include <calx/transforms/fft.hpp>
 
 #include <algorithm>
@@ -52,6 +51,34 @@ inline void validate(std::span<const Maxwellian> populations) {
       throw std::invalid_argument("Vlasov: invalid Maxwellian");
 }
 
+// Integrate Z'=-2(1+zZ) horizontally from i*|Im z|. In this
+// direction the homogeneous error multiplier has modulus exp(-x²).
+// Used only for |z| < 8. Fixed steps at most 1/4 keep the Taylor
+// recurrence short even close to the inverse-power switch.
+using Extended=std::complex<long double>;
+inline Extended plasma_function(Extended z) {
+  const bool reflect=z.imag()<0;
+  if (reflect) z=-z;
+  const auto y=z.imag();
+  const auto root=std::sqrt(std::numbers::pi_v<long double>);
+  Extended value{0,root*std::exp(y*y)*std::erfc(y)};
+  const int n=std::max(1,static_cast<int>(std::ceil(4*std::abs(z.real()))));
+  const long double h=z.real()/n;
+  for (int j=0; j<n; ++j) {
+    const Extended center{j*h,y};
+    Extended last=value, term=-2*h*(1.L+center*last);
+    value+=term;
+    for (int k=1; k<42; ++k) {
+      const auto next=(-2*h/(k+1))*(center*term+h*last);
+      value+=next;
+      last=term;
+      term=next;
+    }
+  }
+  if (y==0) value.imag(root*std::exp(-z.real()*z.real()));
+  return reflect ? Extended{0,2*root}*std::exp(-z*z)-value : value;
+}
+
 // 1+z Z(z) and its derivative. Avoid cancellation of the leading
 // inverse powers at large phase speeds by expanding the whole bracket.
 inline DielectricResponse bracket(C z) {
@@ -59,9 +86,10 @@ inline DielectricResponse bracket(C z) {
   if (!std::isfinite(std::abs(z)) || std::abs(z)>1e100)
     throw std::overflow_error("Vlasov: unrepresentable phase speed");
   if (std::abs(z)<8) {
-    const auto Z=factor*calx::special_functions::faddeeva(z);
-    const auto f=1.+z*Z;
-    return {f,Z-2.*z*f};
+    const Extended w{z};
+    const auto Z=plasma_function(w);
+    const auto f=1.L+w*Z;
+    return {C(f),C(Z-2.L*w*f)};
   }
   C f{},df{},term=-.5/(z*z);
   for (int n=1; n<=48; ++n) {
