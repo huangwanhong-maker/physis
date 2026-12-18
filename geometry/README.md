@@ -10,6 +10,8 @@
 
 [Local geodesic shooting](geodesic_shooting.md) uses the Jacobi differential, damping and grid refinement to solve endpoint conditions and flag singular rays.
 
+[Discrete uniformization](uniformization.md) prescribes angle defects on a fixed triangulation with vertex scaling or tangent circles, then checks a planar development.
+
 ## 1. Purpose
 
 The pseudo-Riemannian geometry of manifolds in charts, as the laws of physics are written in it: a metric stated once as code, and its connection, curvature and geodesics computed from it. `spacetime` builds its models on it; `continuum`, `gravitation` and `discretisation` will.

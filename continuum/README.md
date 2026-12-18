@@ -2,6 +2,8 @@
 
 *Status: draft (2026-10-29), [decision 0012](../development/decisions/0012-fields-as-sections.md); kinematic waves and transport on graphs (2026-10-31), [decision 0016](../development/decisions/0016-kinematic-waves-master-equations-and-reaction-diffusion.md).* Balance laws of continuous media on cellulations, in conservation form. The first is heat conduction; then kinematic waves on networks of links, and the advection and diffusion of a scalar on a graph. The Navier–Stokes equations, geophysical fluid dynamics (rotating and stratified flow, shallow-water and primitive equations) and other waves are planned.
 
+[Vlasov–Poisson dynamics](vlasov_poisson.md) includes collisionless plasmas and self-gravitating matter, with linear response and nonlinear phase-space checks.
+
 ## 1. Concepts
 
 A balance law says that a conserved quantity $u$, an $n$-form, changes by the divergence of its flux $J$, an $(n-1)$-form, and by its sources: $\partial_tu+dJ=s$. A constitutive relation closes it, such as Fourier's law $J=-k\star dT$ with $u=\rho cT$. On a cellulation the state is the quantity on each top cell and the flux is a number on each facet. Each interior flux enters two cells with opposite signs, so the discrete law conserves exactly what the continuous one does.
