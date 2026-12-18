@@ -12,6 +12,8 @@
 
 [Quantum measurement records](records.md) cover finite-dimensional counting and quadrature detection, noisy reports, feedback with classical memory, inference from later evidence and finite-time rare-event ensembles.
 
+[Qubit noise spectroscopy](noise.md) reconstructs nonnegative spectral bands from finite pulse experiments. A diamond spin example tests predictions at held-out pulse counts and measures how harmonics outside the modeled band can bias the result.
+
 [Stationary currents](currents.md) connect relaxation modes to ordered cross correlations, noise spectra, periodically sampled counts and long-time cumulants. Multiple outputs can report the same event.
 
 [Rare jump ensembles](rare.md) connect biased continuous-time records to driven Lindblad models. The examples estimate a rare photon tail and compare which changes in a drive, decay rate or output phase a counter can resolve.
@@ -33,6 +35,7 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 |---|---|
 | `two_level.hpp` | `TwoLevel` (Omega, Delta, gamma, gamma_phi); `exp2`, the exponential of a 2×2 complex matrix by Cayley and Hamilton; `effective_hamiltonian`, `no_jump_propagator`; `Bloch`, the master equation as a linear system; `stationary`, `excited`, `emission_rate` |
 | `lindblad.hpp` | `Operator` (a complex matrix) with `dagger`, `trace`, `kron`, `power`, `expectation`; `pauli_x`, `pauli_y`, `pauli_z`, `lowering`, `annihilation(n)`, `basis_state`, `pure_state`; `exponential`; `Lindbladian`, `lindbladian(H, jumps)`; `spectrum`; `stationary` → `Stationary{state, dimension, gap}`; `evolved`, `propagator`, `stepped`; `purity`; `jump_path` → `JumpPath`, a pure state with its jumps (decision 0028) |
+| [`noise.hpp`](include/physis/quantum/noise.hpp), [`noise_fit.hpp`](include/physis/quantum/noise_fit.hpp) | `noise::Sequence` and `Repeated` for finite filters, Gaussian attenuation and telegraph coherence. `noise::reconstruct` and `Information` for constrained inference, identifiability, leakage and experimental design |
 | [`currents.hpp`](include/physis/quantum/currents.hpp) | `open::currents::Monitor` for signed jump reports, shot noise, finite gates, continuous and discrete spectra and cumulants through order eight |
 | [`rare.hpp`](include/physis/quantum/rare.hpp), [`rare_paths.hpp`](include/physis/quantum/rare_paths.hpp) | `open::rare::Driven` for the stationary quantum Doob transform, directional current costs and finite-time importance sampling |
 | [`rare_response.hpp`](include/physis/quantum/rare_response.hpp), [`rare_information.hpp`](include/physis/quantum/rare_information.hpp) | Stationary sensitivities, kinetic precision bounds and quantum information rates for Hamiltonian and jump perturbations |
