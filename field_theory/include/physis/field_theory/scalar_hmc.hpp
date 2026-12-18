@@ -103,6 +103,16 @@ class GaussianField {
       for (std::size_t j=0; j<=i; ++j)
         covariance_(j,i)=covariance_(i,j)=scalar_detail::finite(column[j]);
     }
+    // Each connected component has a constant Laplacian mode. A rounded
+    // mass can survive diagonal addition and still produce a badly biased
+    // inverse. Test the exact sum rule m² G 1 = 1 on the stored covariance.
+    const double tolerance=std::sqrt(std::numeric_limits<double>::epsilon());
+    for (std::size_t i=0; i<a.n; ++i) {
+      long double sum=0;
+      for (std::size_t j=0; j<a.n; ++j) sum+=static_cast<long double>(m2)*covariance_(i,j);
+      if (!(std::abs(sum-1)<=tolerance))
+        throw std::domain_error("Gaussian field: unresolved constant mode in covariance");
+    }
     log_partition_=scalar_detail::finite(log_z);
   }
 
@@ -186,6 +196,25 @@ class ScalarHmc {
     return sum;
   }
 
+  // Difference the local polynomials before summation. A large linear
+  // source can put the minimum many orders of magnitude below the energy
+  // change that controls acceptance. H(final)-H(initial) then loses ΔH.
+  double energy_change(const Vector& x, const Vector& p, const Vector& y, const Vector& q) const {
+    long double change=0;
+    for (auto e : edges_) {
+      const long double a=static_cast<long double>(x[e[0]])-x[e[1]];
+      const long double b=static_cast<long double>(y[e[0]])-y[e[1]];
+      change+=.5L*(b-a)*(b+a);
+    }
+    for (std::size_t i=0; i<size(); ++i) {
+      const long double a=x[i], b=y[i], u=p[i], v=q[i];
+      long double slope=.5L*model_.m2*(a+b)-source_[i];
+      if (model_.lambda!=0) slope+=model_.lambda/24.L*(a+b)*(a*a+b*b);
+      change+=(b-a)*slope + .5L*(v-u)*(v+u);
+    }
+    return scalar_detail::finite(change);
+  }
+
   void kick(const Vector& phi, Vector& p, double h, Vector& g) const {
     if (gaussian_) {
       for (std::size_t i=0; i<size(); ++i) {
@@ -229,8 +258,8 @@ class ScalarHmc {
     scalar_detail::validate(momentum,size());
     if (!(length>0 && std::isfinite(length) && steps && length/steps>0))
       throw std::invalid_argument("ScalarHmc: positive trajectory length and step count required");
-    const long double initial=energy(phi,momentum);
-    scalar_detail::finite(initial);
+    scalar_detail::finite(energy(phi,momentum));
+    const Vector initial_field=phi, initial_momentum=momentum;
     const double h=length/steps;
     const double c=std::cos(h), s=std::sin(h);
     Vector g(size()), q;
@@ -249,7 +278,7 @@ class ScalarHmc {
       }
       kick(phi,momentum,k+1==steps ? .5*h : h,g);
     }
-    const double delta=scalar_detail::finite(energy(phi,momentum)-initial);
+    const double delta=energy_change(initial_field,initial_momentum,phi,momentum);
     return {std::move(phi),std::move(momentum),delta};
   }
 

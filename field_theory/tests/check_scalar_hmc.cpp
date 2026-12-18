@@ -66,6 +66,16 @@ void gaussian(Suite& s) {
   s.require("invalid site",rejects([&]{ field.moment(std::array<Index,1>{6}); }));
   s.require("unfixed zero mode",rejects([&]{ GaussianField(x,0); }));
   s.require("unresolved mass scale",rejects([&]{ GaussianField(x,1e-25); }));
+  // 2 + m² differs from 2, yet rounding m² and the Cholesky pivots
+  // distorts the constant mode. For this source its exact mean is one.
+  constexpr double tiny=1e-15;
+  s.require("biased constant mode rejected despite nonzero pivots",rejects([&]{
+    GaussianField(mt::circle(8),tiny,Vec(8,tiny));
+  }));
+  CWComplex isolated;
+  isolated.vertices=2;
+  const GaussianField small(isolated,tiny,{tiny,tiny});
+  s.check("resolved tiny masses on disconnected vertices",small.mean()[1]-1.,1e-14);
 
   const ScalarHmc exact(x,{m2,0},source,m2);
   calx::random::Stream z1(201,0,0,0),z2(201,0,0,0);
@@ -90,6 +100,19 @@ void gaussian(Suite& s) {
 }
 
 void integrators(Suite& s) {
+  // A linear source shifts the Gaussian minimum but leaves the centered
+  // trajectory and acceptance ratio unchanged. One step sends (0,1) to
+  // (1,1/2) with ΔH=1/8, tiny relative to the additive -J²/2.
+  CWComplex site;
+  site.vertices=1;
+  constexpr double J=1e10;
+  const ScalarHmc shifted(site,{1.,0.},{J});
+  const auto out=shifted.trajectory({J},{1.},1.,1);
+  s.require("large-source Verlet endpoint",out.field[0]==J+1. && out.momentum[0]==.5);
+  s.check("large-source acceptance energy",out.delta_h-.125,1e-15);
+  const auto rev=shifted.trajectory(out.field,{-.5},1.,1);
+  s.check("large-source reverse acceptance energy",rev.delta_h+.125,1e-15);
+
   const auto x=mt::circle(3);
   const ScalarTheory model{.74,1.63};
   const Vec phi{.21,-.7,.31}, p{.4,-.9,.53}, j{.3,.2,-.1};
