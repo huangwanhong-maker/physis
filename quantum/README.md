@@ -6,6 +6,8 @@
 
 [Quantum memory](process_tensor.md) covers correlated initial states, multi-time interventions, process reconstruction and diagnostics for truncating a transfer tensor expansion.
 
+[Sampled channel divisibility](divisibility.md) bounds the distance to physical postprocessing in half diamond norm. It handles singular channels, identifies ambiguous predictions and turns a separating measurement into a test on fresh trials.
+
 [Bosonic bath memory](heom.md) adds scaled hierarchical equations of motion with Matsubara, Padé and damped-mode correlations, hierarchy-wide operations, connected spectra and convergence checks against QuTiP.
 
 The guide to [thermal generators and mean forces](thermal.md) compares energy-resolved and clustered Lindblad models, tracks heat and entropy production, and relates equilibrium conductance to current fluctuations. An oscillator example tests strong-coupling thermodynamics, local thermometry and transport as the cutoff increases.
