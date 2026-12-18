@@ -140,6 +140,22 @@ double scipy_reference(Suite& s,int steps) {
   return maximum(result);
 }
 
+void stiff_loss(Suite& s) {
+  disc::CWComplex x;
+  x.vertices=3;
+  x.edges={{0,1},{1,2},{2,0}};
+  x.faces={{0,{{0,1},{1,1},{2,1}}}};
+  MaxwellSystem system(x,{{1,1,1},{1},{1e20,1e20,1e20}});
+  auto free=system.initial(1.,{1,-1,0});
+  const auto loss=system.advance(free);
+  s.check("stiff conductor retains midpoint current",loss.current[0]-2.,1e-14);
+  s.check("stiff conductor retains dissipation",loss.ohmic_loss/8e-20-1.,1e-14);
+  auto driven=system.initial(1.);
+  const auto report=system.advance(driven,Cochain{1e20,-1e20,0});
+  s.check("total current after strong cancellation",report.current[0]-2.,1e-14);
+  s.check("charge follows net current in stiff limit",system.charge(driven)[0]+report.current[0],1e-14);
+}
+
 void geometry_and_guards(Suite& s) {
   auto box=disc::box_complex({{{0,.5,2},{0,1},{0,2}}});
   const auto& x=box.complex.topology;
@@ -188,6 +204,7 @@ int main() {
   const double a=scipy_reference(s,128), b=scipy_reference(s,256);
   s.check("driven lossy two-face system vs SciPy exponential",b,1e-5);
   s.check("second-order time convergence",a/b-4.,.002);
+  stiff_loss(s);
   geometry_and_guards(s);
   return s.done();
 }

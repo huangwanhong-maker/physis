@@ -155,6 +155,19 @@ void time_evolution(Suite& s) {
   MatrixProductState pair("10");
   const auto shift=tebd(pair,std::array{-1000.*Operator::identity(4)},1.,2,{},ChainTime::imaginary);
   s.check("large constant energy handled in log scale",shift.log_norm-1000.,1e-12);
+  // A common energy shift must neither mask a coupling nor dilute the
+  // Hermiticity test. Check the global phase as well as probabilities.
+  auto huge=1e16*Operator::identity(4)+pauli_operator("XX");
+  MatrixProductState offset("00"), filtered("00");
+  tebd(offset,std::array{huge},1.,1);
+  const auto phase=std::polar(1.,-1e16);
+  s.check("large energy offset retains real-time dynamics",std::abs(offset.amplitude("11")-
+          phase*Complex(0,-std::sin(1.))),1e-13);
+  tebd(filtered,std::array{huge},1.,1,{},ChainTime::imaginary);
+  s.check("large shift retains imaginary-time ratio",std::abs(filtered.amplitude("11")/
+          filtered.amplitude("00")+std::tanh(1.)),1e-13);
+  huge(0,3)=0.;
+  s.require("scalar offset cannot hide non-Hermiticity",rejects([&]{tebd(offset,std::array{huge},1.,1);}));
   auto invalid=bonds;
   invalid[0](1,2)+=Complex(.1,.1);
   s.require("reject non-Hermitian bond",rejects([&]{tebd(fine,invalid,1.,3);}));

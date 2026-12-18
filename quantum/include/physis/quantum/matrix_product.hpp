@@ -300,7 +300,7 @@ class MatrixProductState {
 
   BondUpdate apply(const Gate2& gate,std::size_t left,BondLimit limit={},bool centre_right=true) {
     mps_detail::validate(limit);
-    if (left>=size()-1) throw std::out_of_range("MPS: two adjacent sites required");
+    if (size()<2 || left>=size()-1) throw std::out_of_range("MPS: two adjacent sites required");
     if (centre_!=left && centre_!=left+1) move_to(centre_<left ? left : left+1);
     const auto& a=sites_[left];
     auto b=sites_[left+1];
@@ -429,11 +429,20 @@ inline ChainEvolution tebd(MatrixProductState& state,std::span<const Operator> b
   for (std::size_t k=0; k<bonds.size(); ++k) {
     auto h=bonds[k];
     if (h.n!=4 || h.a.size()!=16) throw std::invalid_argument("TEBD: expected 4 by 4 bonds");
-    double scale=0;
-    for (auto z : h.a) {
+    for (auto z : h.a)
       if (!std::isfinite(std::abs(z))) throw std::invalid_argument("TEBD: nonfinite Hamiltonian");
-      scale=std::max(scale,std::abs(z));
+    // Resolve dynamics independently of the arbitrary scalar energy
+    // origin. A large offset can hide both coupling and non-Hermiticity.
+    double low=h(0,0).real(),high=low;
+    for (std::size_t i=1; i<4; ++i) {
+      low=std::min(low,h(i,i).real());
+      high=std::max(high,h(i,i).real());
     }
+    const double origin=std::midpoint(low,high);
+    for (std::size_t i=0; i<4; ++i) h(i,i)-=origin;
+    double scale=0;
+    for (auto z : h.a) scale=std::max(scale,std::abs(z));
+    if (!std::isfinite(scale)) throw std::overflow_error("TEBD: energy spread overflow");
     if (scale==0) scale=1;
     for (auto& z : h.a) z/=scale;
     for (auto z : (h-dagger(h)).a)
@@ -442,11 +451,14 @@ inline ChainEvolution tebd(MatrixProductState& state,std::span<const Operator> b
     if (spec.values.size()!=4) throw std::runtime_error("TEBD: incomplete bond spectrum");
     const bool imaginary=kind==ChainTime::imaginary;
     const double shift=imaginary ? spec.values.front() : 0.;
-    log_scale[k]=-delta*scale*shift;
+    if (imaginary) log_scale[k]=-delta*std::fma(scale,shift,origin);
+    const double offset=imaginary ? 0. : -delta*origin;
+    if (!std::isfinite(offset)) throw std::overflow_error("TEBD: invalid energy offset");
+    const Complex global=std::polar(1.,offset);
     for (std::size_t a=0; a<4; ++a) {
       const double phase=-delta*scale*(spec.values[a]-shift);
       if (!std::isfinite(phase) || !std::isfinite(log_scale[k])) throw std::overflow_error("TEBD: invalid time scale");
-      const auto f=imaginary ? Complex(std::exp(phase)) : std::polar(1.,phase);
+      const auto f=imaginary ? Complex(std::exp(phase)) : global*std::polar(1.,phase);
       for (std::size_t i=0; i<4; ++i) for (std::size_t j=0; j<4; ++j)
         gates[k].m[4*i+j]+=f*spec.vectors[a][i]*std::conj(spec.vectors[a][j]);
     }

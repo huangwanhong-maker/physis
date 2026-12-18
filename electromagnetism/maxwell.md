@@ -50,7 +50,7 @@ C(E′ − E)  =  Δt (Kᵀ N B₊ − I)
 I          =  I_impressed + G Ē + I_PEC
 ```
 
-The midpoint loss term requires only a scalar division per free edge. A pinned edge carries the total current (Kᵀ N B₊)ₑ. Its reaction current cancels the remaining right-hand side and performs zero work. `advance` returns the total edge current, the Ohmic loss Δt ĒᵀGĒ and the supplied energy −Δt ĒᵀI_impressed.
+The midpoint loss term requires only a scalar division per free edge. The update evaluates the midpoint and total current directly from the old field and forcing. This avoids losing finite currents when the new voltage rounds to minus the old voltage, or when imposed and conduction currents nearly cancel. A pinned edge carries the total current (Kᵀ N B₊)ₑ. Its reaction current cancels the remaining right-hand side and performs zero work. `advance` returns the total edge current, the Ohmic loss Δt ĒᵀGĒ and the supplied energy −Δt ĒᵀI_impressed.
 
 `charge` computes q = −Dᵀ C E at vertices, with positive outgoing displacement flux counting positively. As K D = 0, q′ − q = Δt Dᵀ I. A positive current lowers the charge of its tail and increases the charge of its head. `magnetic_imbalance` computes d₂ B₋ on 3-cells. Since d₂ K = 0 this stays constant, even for an inconsistent initial field. Choose B = d₁ A for zero initial magnetic divergence. The solver preserves initial constraints and leaves any projection onto consistent data to the caller.
 

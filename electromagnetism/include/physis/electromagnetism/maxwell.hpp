@@ -275,10 +275,13 @@ public:
       if (pec_[e]) continue; // induced current absorbs the residual in Ampère's law
       const long double source=impressed.empty() ? 0 : impressed[e];
       const long double c=medium_.capacitance[e], g=medium_.conductance[e], old=u.electric[e];
-      const long double change=dt*(current[e]-source-g*old)/(c+dt*g/2);
-      electric[e]=finite(old+change);
-      const auto mid=(old+electric[e])/2;
-      current[e]=finite(source+g*mid);
+      // Evaluate midpoint and total current independently. At large
+      // dt*G/C, E' can round to -E even with finite current. A strong
+      // impressed current can also nearly cancel its Ohmic response.
+      const long double curl=current[e], damping=dt*g/2, denom=c+damping;
+      const long double mid=(c*old+dt*(curl-source)/2)/denom;
+      electric[e]=finite(((c-damping)*old+dt*(curl-source))/denom);
+      current[e]=finite((c/denom)*(source+g*old)+(damping/denom)*curl);
       loss+=dt*g*mid*mid;
       supplied-=dt*source*mid;
     }
