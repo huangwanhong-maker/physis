@@ -65,4 +65,4 @@ print((m.diff(logtheta,w)+eta1*w)/a, 1728*m.kleinj(t))
 print(-m.re(logtheta(w))+m.log(abs(m.eta(t)))+p*w.imag**2/t.imag)
 ```
 
-[Recent work on discrete period matrices and homological quasi-trees](https://arxiv.org/abs/2506.02317) studies periods on embedded graphs. A useful follow-up would measure convergence of the Green kernel away from its singularity under mesh refinement. Higher-genus theta functions and discretization error bounds remain open here.
+[Recent work on discrete period matrices and homological quasi-trees](https://arxiv.org/abs/2506.02317) studies periods on embedded graphs. A useful follow-up would measure convergence of the Green kernel away from its singularity under mesh refinement. For multiple handles see [higher-genus periods and Riemann theta functions](jacobian.md). Mesh discretization error bounds for the Green potential remain open.

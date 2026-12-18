@@ -6,6 +6,8 @@
 
 [Surface periods](periods.md) construct integral cycles, harmonic forms and energy-minimizing flat torus coordinates on closed meshes. [Elliptic functions on a flat torus](flat_torus.md) evaluate Weierstrass functions, lattice invariants and the periodic Green potential in these coordinates.
 
+[Higher-genus period matrices and theta functions](jacobian.md) put a symplectic marking on closed meshes, normalize the harmonic Hodge star and compute Abel integrals. A shifted lattice sum evaluates Riemann theta functions, half-characteristics and derivatives.
+
 [Whitney forms](whitney.md) give compatible mass matrices, products, Hodge decompositions and spectra for absolute or relative boundary conditions. [Vector heat](vector_heat.md) transports tangent vectors and direction fields across a surface and reports ambiguous directions.
 
 [Disk parameterization](parameterization.md) fits harmonic or least-squares conformal maps, checks distortion and overlap, and maps planar samples back to the surface.
