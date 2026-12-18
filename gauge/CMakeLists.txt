@@ -6,4 +6,5 @@ target_link_libraries(physis_gauge INTERFACE physis::field_theory physis::symmet
 if(PHYSIS_CHECKS)
   calx_add_check(check_physis_gauge SOURCES tests/check_gauge.cpp LIBRARIES physis::gauge)
   calx_add_check(check_physis_contraction SOURCES tests/check_contraction.cpp LIBRARIES physis::gauge)
+  calx_add_check(check_physis_wilson_flow SOURCES tests/check_wilson_flow.cpp LIBRARIES physis::gauge)
 endif()
