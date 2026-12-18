@@ -4,6 +4,8 @@
 
 [Covariant derivatives](covariant.md) and [Kähler geometry](kahler.md) extend the smooth metric tools. [Surface geometry](surface_geometry.md) covers cotangent operators, curvature and heat distances on triangle meshes. [Hyperbolic geometry](hyperbolic.md) covers model conversions, geodesics, parallel transport, holonomy and weighted means.
 
+[Disk parameterization](parameterization.md) fits harmonic or least-squares conformal maps, checks distortion and overlap, and maps planar samples back to the surface.
+
 ## 1. Purpose
 
 The pseudo-Riemannian geometry of manifolds in charts, as the laws of physics are written in it: a metric stated once as code, and its connection, curvature and geodesics computed from it. `spacetime` builds its models on it; `continuum`, `gravitation` and `discretisation` will.
