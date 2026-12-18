@@ -6,6 +6,8 @@
 
 [Quantum memory](process_tensor.md) covers correlated initial states, multi-time interventions, process reconstruction and diagnostics for truncating a transfer tensor expansion.
 
+[Bosonic bath memory](heom.md) adds scaled hierarchical equations of motion with Matsubara, Padé and damped-mode correlations, hierarchy-wide operations, connected spectra and convergence checks against QuTiP.
+
 [Gaussian bosonic systems](gaussian.md) cover continuous and periodic open dynamics, homodyne measurements, entanglement and two-time spectra. [Continuous monitoring and feedback](gaussian_monitoring.md) gives finite-exposure likelihoods, conditional covariances and steady control costs.
 
 ## 1. Purpose
