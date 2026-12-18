@@ -163,6 +163,22 @@ void averages(Suite& s) {
   s.check("infinite-temperature magnetization variance",hot.annealed.magnetization.variance-9.,1e-14);
   s.check("infinite-temperature geometry weights",hot.effective_geometries-68.,1e-12);
   s.check("infinite-temperature log gap",hot.annealed.log_partition-hot.quenched.log_partition,1e-14);
+  // Each spatial ring is independently aligned at this temperature.
+  // The absolute log weights swamp all O(1) degeneracies in floating point.
+  const auto cold=exact_matter(area,{1e20,1.,0.,0.},68);
+  s.check("aligned rings have equal geometry weights",cold.effective_geometries-68.,1e-12);
+  s.check("cold geometry retains pure length profile",cold.annealed_profile[1]-32./17,1e-14);
+  s.check("independent aligned-ring spin variance",cold.annealed.magnetization.variance-(13.+608./68),1e-13);
+  // Antiferromagnetic frustration suppresses every length pair except
+  // (2,2), which has 36 marked realizations. The odd exit carries |M|=1.
+  const auto frustrated=exact_matter(area,{1e20,-1.,0.,0.},68);
+  s.check("frustrated ground-state degeneracy",frustrated.effective_geometries-36.,1e-12);
+  s.check("frustrated geometry selects even interior rings",frustrated.annealed_profile[1]-2.,1e-14);
+  s.check("odd exit spin variance",frustrated.annealed.magnetization.variance-1.,1e-14);
+  const auto biased=ising(Cylinder({"UDUDUD"}),{.8,1e24,0.,.09});
+  const double local=std::tanh(3*.8*.09);
+  s.check("small field survives dominant ring coupling",biased.magnetization.mean-6*local,1e-14);
+  s.check("weak field energy fluctuations",biased.energy.variance-18*.09*.09*(1-local*local),1e-14);
   Stream rng(78,1,1,0);
   const auto sampled=sampled_matter(area,matter,6000,rng);
   s.check("importance sampling annealed log Z",sampled.annealed.log_partition-exact.annealed.log_partition,.0025);

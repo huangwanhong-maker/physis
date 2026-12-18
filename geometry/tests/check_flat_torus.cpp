@@ -100,6 +100,9 @@ int main() {
   compare("square symmetry before rescaling", tiny.g3(), 0.);
   compare("stationary value before rescaling", tiny.elliptic(5.e-61).derivative, 0.);
   compare("stationary gradient before rescaling", tiny.green(i * 5.e-61).gradient, 0.);
+  compare("square center symmetry", tiny.elliptic(C(5.e-61, 5.e-61)).wp, 0.);
+  auto large = FlatTorus(C(.125, 113.)).j_invariant();
+  compare("large finite j components", large / 1.e308, C(1.579577614725908, -1.579577614725908), 2e-12);
   FlatTorus elongated(20. * i);
   auto small = 8 * pi * pi * std::exp(-20 * pi);
   compare("tiny positive curvature", elongated.green(.5 + 10. * i).xx / small, 1.);

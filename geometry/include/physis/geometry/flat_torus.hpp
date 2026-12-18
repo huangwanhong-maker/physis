@@ -58,8 +58,7 @@ public:
     return narrow(8.L / 27 * std::pow(pi, 6) * e6_ / scale_ / scale_ / scale_ / scale_ / scale_ / scale_);
   }
   Complex j_invariant() const {
-    if (std::abs(delta_) < 1.L / std::numeric_limits<double>::max())
-      throw std::overflow_error("modular invariant too large");
+    if (delta_ == C{}) throw std::overflow_error("modular invariant too large");
     return narrow(e4_ * e4_ * e4_ / delta_);
   }
 
@@ -186,6 +185,7 @@ private:
     }
     // Odd periodic functions vanish exactly at two-torsion points.
     if (half_period(w)) dp = 0;
+    if (tau_ == C(0, 1) && std::abs(w.real()) == .5L && std::abs(w.imag()) == .5L) wp = 0;
     return {pi * pi * wp, sign * pi * pi * pi * dp, sign * pi * h, pi * pi * curvature, neglog};
   }
 };
