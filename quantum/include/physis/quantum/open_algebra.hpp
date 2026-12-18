@@ -43,7 +43,11 @@ inline double norm(const Operator& x) {
 inline void model(const Lindbladian& l, double tol) {
   tolerance(tol);
   check(l.hamiltonian,l.n);
-  if (norm(l.hamiltonian-dagger(l.hamiltonian)) > tol*norm(l.hamiltonian))
+  // The arbitrary real zero of energy must not dilute the Hermiticity test.
+  auto h = l.hamiltonian;
+  const double origin = h(0,0).real();
+  for (std::size_t i = 0; i < l.n; ++i) h(i,i) -= origin;
+  if (norm(h-dagger(h)) > tol*norm(h))
     throw std::invalid_argument("open: non-Hermitian Hamiltonian");
   for (const auto& j : l.jumps) check(j,l.n);
 }
@@ -63,9 +67,20 @@ inline void add(Operator& a, Complex c, const Operator& b) {
   for (std::size_t k = 0; k < a.a.size(); ++k) a.a[k] += c*b.a[k];
 }
 
+// A dense Liouville map and its 2n by 2n real embedding must both fit.
+// Check products by division before d*d or any allocation indexed by it.
+inline std::size_t liouville_order(std::size_t d, std::size_t blocks = 1) {
+  if (!d || !blocks || d > std::vector<Complex>().max_size()/d/blocks)
+    throw std::length_error("open: invalid or unrepresentable Hilbert dimension");
+  const auto n = blocks*d*d;
+  if (n > std::vector<Complex>().max_size()/n || n > std::vector<double>().max_size()/4/n)
+    throw std::length_error("open: unrepresentable dense Liouville map");
+  return n;
+}
+
 template<class Map>
 Operator choi_of(std::size_t d, Map map) {
-  Operator j(d*d);
+  Operator j(liouville_order(d));
   for (std::size_t i = 0; i < d; ++i) for (std::size_t k = 0; k < d; ++k) {
     Operator e(d);
     e(i,k) = 1;
@@ -105,7 +120,7 @@ inline void channel(const Operator& j, std::size_t d, double tol) {
 
 inline Basis hermitian_basis(std::size_t d) {
   Basis b;
-  b.reserve(d*d);
+  b.reserve(liouville_order(d));
   for (std::size_t i = 0; i < d; ++i) {
     b.push_back(basis_state(d,i));
     for (std::size_t j = 0; j < i; ++j) for (auto v : {Complex(1),Complex(0,1)}) {
@@ -391,18 +406,30 @@ inline CodeAudit audit_code(const Lindbladian& l, const Operator& p, double tol 
   const double rank = trace(p).real();
   if (!(rank > 0.5 && detail::norm(p-dagger(p)) <= tol && detail::norm(p*p-p) <= tol))
     throw std::invalid_argument("open: need a nonempty orthogonal projector");
-  auto h = l.hamiltonian;
-  double defect = 0, scale = detail::norm(detail::remove_scalar(h));
+  // Separate J = s I + A and c = s + u before forming the defect
+  // or its scale. Pure scalar jumps cannot hide genuine leakage.
+  auto h = detail::remove_scalar(l.hamiltonian);
+  Complex scalar = l.hamiltonian(0,0);
+  double defect = 0, roundoff_scale = detail::norm(h);
   for (const auto& j : l.jumps) {
-    const auto action = j*p;
-    const auto c = trace(action)/rank;
-    const auto weight = detail::norm(j);
-    if (weight > 0) defect = std::max(defect,detail::norm(action-c*p)/weight);
-    h = h+Complex(0,0.5)*(std::conj(c)*j-c*dagger(j));
-    scale += std::abs(c)*weight;
+    const auto a = detail::remove_scalar(j);
+    const auto weight = detail::norm(a);
+    if (weight == 0) continue;
+    const auto action = a*p;
+    const auto u = trace(action)/rank;
+    const auto s = j(0,0), c = s+u;
+    defect = std::max(defect,detail::norm(action-u*p)/weight);
+    h = h+Complex(0,0.5)*(std::conj(c)*a-c*dagger(a));
+    scalar -= std::imag(std::conj(u)*s);
+    roundoff_scale += std::abs(c)*weight;
   }
-  const double leakage = detail::norm((identity-p)*detail::remove_scalar(h)*p);
-  return {defect <= tol && leakage <= tol*scale,defect,leakage,p*h*p};
+  const double leakage = detail::norm((identity-p)*h*p);
+  const double floor = 16*std::numeric_limits<double>::epsilon()*roundoff_scale;
+  const double limit = tol*detail::norm(h)+floor;
+  auto effective = p*(h+scalar*identity)*p;
+  detail::check(effective,l.n);
+  if (!std::isfinite(limit)) throw std::range_error("open: unresolved code tolerance");
+  return {defect <= tol && leakage <= limit,defect,leakage,std::move(effective)};
 }
 
 } // namespace physis::quantum::open

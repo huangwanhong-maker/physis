@@ -69,13 +69,19 @@ inline double squared(std::span<const Complex> x) {
 }
 
 inline void normalize(std::vector<Complex>& x) {
+  double scale = 0;
+  for (auto z : x) {
+    if (!(std::isfinite(z.real()) && std::isfinite(z.imag()))) throw std::invalid_argument("counting: nonfinite ket");
+    scale = std::max({scale,std::abs(z.real()),std::abs(z.imag())});
+  }
+  if (!(scale > 0)) throw std::invalid_argument("counting: zero ket");
+  for (auto& z : x) z /= scale;
   const auto r = std::sqrt(squared(x));
-  if (!(r > 0)) throw std::invalid_argument("counting: zero ket");
   for (auto& z : x) z /= r;
 }
 
 inline Operator superoperator(const Lindbladian& l, std::span<const double> eta, bool jumps) {
-  const auto m = l.n*l.n;
+  const auto m = liouville_order(l.n);
   Operator a(m);
   for (std::size_t k = 0; k < m; ++k) {
     Operator unit(l.n);
@@ -86,12 +92,84 @@ inline Operator superoperator(const Lindbladian& l, std::span<const double> eta,
   return a;
 }
 
-inline Complex extract_trace(std::size_t d, const Operator& map, const Operator& rho, std::size_t block) {
+inline Complex extract_trace(std::size_t d, const Operator& map, const Operator& rho) {
   Complex total = 0;
   for (std::size_t i = 0; i < d; ++i) for (std::size_t j = 0; j < d*d; ++j)
-    total += map(block*d*d+i*(d+1),j)*rho.a[j];
+    total += map(i*(d+1),j)*rho.a[j];
   if (!std::isfinite(std::abs(total))) throw std::range_error("counting: nonfinite output trace");
   return total;
+}
+
+struct ShortTime {
+  Operator map;
+  std::size_t doublings;
+};
+
+inline ShortTime short_time(const Operator& generator, double t) {
+  const double scale = norm(generator);
+  std::size_t steps = 0;
+  while (t*scale > 1) { t *= .5; ++steps; }
+  return {checked_exponential(generator,t),steps};
+}
+
+// Preserve trace on each column of the unconditional propagator during
+// repeated squaring. Correct only roundoff and keep exact structural zeros.
+inline void preserve_trace(Operator& p, std::size_t d) {
+  for (std::size_t j = 0; j < p.n; ++j) {
+    const double target = j%(d+1) == 0 ? 1. : 0.;
+    std::size_t pivot = 0;
+    Complex total = 0;
+    for (std::size_t i = 0; i < d; ++i) {
+      const auto k = i*(d+1);
+      total += p(k,j);
+      if (std::abs(p(k,j)) > std::abs(p(pivot,j))) pivot = k;
+    }
+    if (!(std::abs(total-target) < 1e-10)) throw std::runtime_error("counting: unresolved trace preservation");
+    p(pivot,j) += target-total;
+  }
+}
+
+inline Operator propagate(const Operator& generator, double t, std::size_t d) {
+  auto [p,steps] = short_time(generator,t);
+  preserve_trace(p,d);
+  for (std::size_t k = 0; k < steps; ++k) {
+    p = p*p;
+    preserve_trace(p,d);
+  }
+  check(p,p.n);
+  return p;
+}
+
+// A weak tilt in a long interval can be smaller than roundoff in A.
+// Evolve the difference R = exp(t(A+D))-exp(tA) in its own block until
+// the tilted propagator is resolved. Only the unperturbed P preserves trace.
+inline Operator tilted_map(const Operator& a, const Operator& delta, double t, std::size_t d) {
+  const auto scale = norm(a);
+  if (t*scale <= 1e3 || norm(delta) >= .01*scale) return checked_exponential(a+delta,t);
+  const auto n = a.n;
+  Operator pair(liouville_order(d,2));
+  for (std::size_t i = 0; i < n; ++i) for (std::size_t j = 0; j < n; ++j) {
+    pair(i,j) = a(i,j);
+    pair(n+i,j) = delta(i,j);
+    pair(n+i,n+j) = a(i,j)+delta(i,j);
+  }
+  const auto [map,steps] = short_time(pair,t);
+  Operator p(n), r(n);
+  for (std::size_t i = 0; i < n; ++i) for (std::size_t j = 0; j < n; ++j) {
+    p(i,j) = map(i,j);
+    r(i,j) = map(n+i,j);
+  }
+  std::size_t k = 0;
+  preserve_trace(p,d);
+  for (; k < steps && norm(r) < .25; ++k) {
+    r = r*p+p*r+r*r;
+    p = p*p;
+    preserve_trace(p,d);
+  }
+  auto result = p+r;
+  for (; k < steps; ++k) result = result*result;
+  check(result,n);
+  return result;
 }
 
 } // namespace detail
@@ -104,39 +182,93 @@ inline Complex count_generating(const Lindbladian& l, const Operator& rho, doubl
   detail::duration(t);
   detail::detector(l,efficiencies);
   if (!std::isfinite(std::abs(z))) throw std::invalid_argument("counting: nonfinite counting variable");
-  const auto tilted = detail::superoperator(l,{},false)+(z-1.)*detail::superoperator(l,efficiencies,true);
-  return detail::extract_trace(l.n,detail::checked_exponential(tilted,t),rho,0);
+  if (t == 0 || z == 1.) return 1.;
+  const auto delta = (z-1.)*detail::superoperator(l,efficiencies,true);
+  if (detail::norm(delta) == 0) return 1.;
+  const auto tilted = detail::tilted_map(detail::superoperator(l,{},false),delta,t,l.n);
+  const auto result = detail::extract_trace(l.n,tilted,rho)/trace(rho);
+  if (std::abs(z) <= 1 && std::abs(result) > 1+1e-8)
+    throw std::runtime_error("counting: unresolved generating function");
+  return result;
 }
 
 struct CountMoments {
   double mean, variance, second_factorial;
 };
 
-// Integrate the density and its first two derivatives at z=1 with a
-// single triangular block exponential. Each detected jump contributes +1.
+// Differentiate the probability generating map at z=1 over a short
+// interval. Compose maps by doubling, factoring out exp(c*(z-1)) after
+// each step so the second derivative need not carry the squared mean.
 inline CountMoments count_moments(const Lindbladian& l, const Operator& rho, double t,
                                   std::span<const double> efficiencies = {}) {
   detail::state(l,rho);
   detail::duration(t);
   detail::detector(l,efficiencies);
+  if (t == 0) return {};
+  const auto order = detail::liouville_order(l.n,3);
   const auto a = detail::superoperator(l,{},false), j = detail::superoperator(l,efficiencies,true);
   const auto n = a.n;
-  Operator block(3*n);
+  Operator block(order);
   for (std::size_t k = 0; k < 3; ++k)
     for (std::size_t r = 0; r < n; ++r) for (std::size_t c = 0; c < n; ++c) {
       block(k*n+r,k*n+c) = a(r,c);
       if (k) block(k*n+r,(k-1)*n+c) = static_cast<double>(k)*j(r,c);
     }
-  const auto map = detail::checked_exponential(block,t);
-  const auto p = detail::extract_trace(l.n,map,rho,0);
-  const auto m = detail::extract_trace(l.n,map,rho,1);
-  const auto f = detail::extract_trace(l.n,map,rho,2);
-  const double variance = f.real()+m.real()-m.real()*m.real();
-  if (!(std::abs(p-1.) < 1e-8 && std::abs(m.imag()) <= 1e-9*(1+std::abs(m)) &&
-        std::abs(f.imag()) <= 1e-9*(1+std::abs(f)) && m.real() >= -1e-10 && f.real() >= -1e-10 &&
-        variance >= -1e-10*(1+std::abs(m)) && std::isfinite(variance)))
+  const auto [map,doublings] = detail::short_time(block,t);
+  Operator p(n), first(n), second(n);
+  for (std::size_t r = 0; r < n; ++r) for (std::size_t c = 0; c < n; ++c) {
+    p(r,c) = map(r,c);
+    first(r,c) = map(n+r,c);
+    second(r,c) = map(2*n+r,c);
+  }
+  const auto moment = [&](const Operator& v) {
+    const auto z = detail::extract_trace(l.n,v,rho)/trace(rho);
+    if (!(std::abs(z.imag()) <= 1e-9*(1+std::abs(z.real()))))
+      throw std::runtime_error("counting: complex count moment");
+    return z.real();
+  };
+  double centre = 0;
+  for (std::size_t step = 0; ; ++step) {
+    detail::preserve_trace(p,l.n);
+    // Recenter both derivatives using the same unshifted first derivative.
+    const double shift = moment(first);
+    centre += shift;
+    detail::add(second,-2*shift,first);
+    detail::add(second,shift*shift,p);
+    detail::add(first,-shift,p);
+    if (step == doublings) break;
+    second = second*p+p*second+2.*(first*first);
+    first = first*p+p*first;
+    p = p*p;
+    centre *= 2;
+  }
+  // The derivatives are of exp(-centre*(z-1))*G(z). Their traces
+  // are E[N]-centre and Var(N)-E[N]+(E[N]-centre)^2.
+  const double residual = moment(first);
+  const double mean = centre+residual;
+  const double excess = std::fma(-residual,residual,moment(second));
+  const double variance = excess+mean;
+  const double factorial = std::fma(mean,mean,excess);
+  if (!(std::isfinite(mean) && std::isfinite(factorial) && std::isfinite(variance) &&
+        mean >= -1e-10 && factorial >= -1e-10 && variance >= -1e-10*(1+std::abs(mean))))
     throw std::runtime_error("counting: unresolved count moments");
-  return {m.real(),variance,f.real()};
+  // If P retains memory of its input, persistent sectors with different
+  // count rates can leave O(t²) terms in the centered derivative maps.
+  // Estimate their sensitivity to secular roundoff. P restricted to
+  // trace-zero inputs vanishes for a fully mixed, unique stationary state.
+  auto memory = p;
+  for (std::size_t i = 0; i < n; ++i) {
+    Complex sum = 0;
+    for (std::size_t k = 0; k < l.n; ++k) sum += p(i,k*(l.n+1));
+    for (std::size_t k = 0; k < l.n; ++k) memory(i,k*(l.n+1)) -= sum/static_cast<double>(l.n);
+  }
+  const auto secular = std::ldexp(std::numeric_limits<double>::epsilon()*detail::norm(memory),
+                                 static_cast<int>(doublings));
+  const long double f1 = detail::norm(first);
+  const auto risk = secular*std::max(f1*f1,static_cast<long double>(detail::norm(second)));
+  if (!(risk <= 1e-5L*(1+std::abs(variance))))
+    throw std::runtime_error("counting: poorly resolved long-time sector variance");
+  return {std::max(0.,mean),std::max(0.,variance),std::max(0.,factorial)};
 }
 
 // Normal-ordered stationary correlation, excluding the coincident shot-noise
@@ -153,7 +285,7 @@ inline double intensity_correlation(const Lindbladian& l, const Operator& steady
   const double flux = trace(post).real();
   if (!(flux > 0 && std::isfinite(flux))) throw std::domain_error("counting: no stationary counts");
   for (auto& z : post.a) z /= flux;
-  post.a = detail::act(detail::checked_exponential(a,delay),post.a);
+  post.a = detail::act(detail::propagate(a,delay,l.n),post.a);
   const auto g2 = trace(detail::recycling(l,post,efficiencies))/flux;
   if (!(std::isfinite(std::abs(g2)) && g2.real() >= -1e-10 && std::abs(g2.imag()) <= 1e-9*(1+std::abs(g2))))
     throw std::runtime_error("counting: unresolved intensity correlation");
@@ -170,9 +302,20 @@ inline JumpPath event_path(const Lindbladian& l, std::vector<Complex> psi, doubl
   detail::tolerance(relative_tolerance);
   if (psi.size() != l.n) throw std::invalid_argument("counting: ket dimension mismatch");
   detail::normalize(psi);
-  auto k = Complex(0,-1)*l.hamiltonian;
+  // A real scalar energy contributes only a common phase. Remove it
+  // before exponentiation so it cannot perturb the survival probability.
+  const double origin = l.hamiltonian(0,0).real();
+  auto k = Complex(0,-1)*(l.hamiltonian-origin*Operator::identity(l.n));
   for (const auto& jump : l.jumps) k = k-0.5*(dagger(jump)*jump);
   JumpPath path{{0},{psi},{}};
+  const auto record = [&](double t, std::vector<Complex> state) {
+    const long double angle = -static_cast<long double>(origin)*t;
+    if (!std::isfinite(angle)) throw std::range_error("counting: unrepresentable global phase");
+    const Complex phase(static_cast<double>(std::cos(angle)),static_cast<double>(std::sin(angle)));
+    for (auto& v : state) v *= phase;
+    path.times.push_back(t);
+    path.states.push_back(std::move(state));
+  };
   double time = 0;
   while (time < end) {
     const auto fly = [&](double dt) { return detail::act(detail::checked_exponential(k,dt),psi); };
@@ -182,8 +325,7 @@ inline JumpPath event_path(const Lindbladian& l, std::vector<Complex> psi, doubl
     const double threshold = std::min(rng.uniform(),std::nextafter(1.,0.));
     if (l.jumps.empty() || survival > threshold) {
       detail::normalize(last);
-      path.times.push_back(end);
-      path.states.push_back(std::move(last));
+      record(end,std::move(last));
       break;
     }
     if (path.jumps.size() >= max_events) throw std::runtime_error("counting: event budget exceeded");
@@ -219,8 +361,7 @@ inline JumpPath event_path(const Lindbladian& l, std::vector<Complex> psi, doubl
     detail::normalize(psi);
     time = std::min(end,time+hi);
     path.jumps.push_back({time,selected});
-    path.times.push_back(time);
-    path.states.push_back(psi);
+    record(time,psi);
   }
   return path;
 }

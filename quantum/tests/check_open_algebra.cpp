@@ -156,9 +156,24 @@ void algebra(Suite& s) {
   const auto ground = basis_state(2,1);
   s.require("scalar jump action alone is insufficient",!op::audit_code(lindbladian(Operator(2),{a}),ground).protected_space);
   s.require("gauge-corrected Hamiltonian restores DFS",op::audit_code(lindbladian(-1.*correction,{a}),ground).protected_space);
+  // The size of an irrelevant identity term must never weaken either test.
+  const auto scalar = op::audit_code(lindbladian(x,{1e5*id}),ground);
+  s.require("scalar jump cannot mask Hamiltonian leakage",!scalar.protected_space && scalar.leakage == 1.);
+  const auto shifted = op::audit_code(lindbladian(Operator(2),{1e12*id+x}),ground);
+  s.require("scalar jump offset cannot mask jump defects",!shifted.protected_space && shifted.jump_defect > .5);
+  // Diagonal jumps have zero dissipator on each eigenstate. The
+  // effective scalar correction must cancel even for complex shifts.
+  const auto diagonal = Complex(.5,.7)*id+Complex(.8,-.9)*z;
+  const auto phase = op::audit_code(lindbladian(3.*id,{diagonal}),ground);
+  s.require("common diagonal jump protects an eigenstate",phase.protected_space);
+  s.check("effective Hamiltonian restores scalar energy",distance(phase.effective,3.*ground),1e-13);
+  s.require("energy origin cannot hide non-Hermitian terms",
+            rejects([&] { op::audit_code(lindbladian(1e12*id+lowering(),{}),ground); }));
   s.require("reject nonprojector",rejects([&] { op::audit_code(l,0.5*code); }));
   s.require("reject non-Hermitian Hamiltonian",rejects([&] { op::ergodic_projection(lindbladian(lowering(),{})); }));
   s.require("reject invalid commutant dimensions",rejects([&] { op::commutant(3,op::Basis{x}); }));
+  constexpr auto wraps = std::size_t{1} << (std::numeric_limits<std::size_t>::digits/2);
+  s.require("reject overflowing dense basis before allocation",rejects([&] { op::commutant(wraps,{}); }));
 }
 } // namespace
 
