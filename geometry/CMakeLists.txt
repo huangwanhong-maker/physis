@@ -6,4 +6,5 @@ target_link_libraries(physis_geometry INTERFACE calx::differentiation calx::inte
 if(PHYSIS_CHECKS)
   calx_add_check(check_physis_geometry SOURCES tests/check_geometry.cpp LIBRARIES physis::geometry)
   calx_add_check(check_physis_frames SOURCES tests/check_frames.cpp LIBRARIES physis::geometry calx::random)
+  calx_add_check(check_physis_covariant SOURCES tests/check_covariant.cpp LIBRARIES physis::geometry)
 endif()
