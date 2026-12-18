@@ -2,6 +2,8 @@
 
 *Status: draft (2026-10-28): metrics, curvature, geodesics* ([decision 0005](../development/decisions/0005-symmetry-spacetime-fields-and-gauge.md)); *rotations, moving frames and the frame graph with its holonomy* ([decision 0009](../development/decisions/0009-rotations-frames-and-the-two-body-problem.md)). Euclidean, affine, projective, spherical and ellipsoidal geometry, connections other than Levi-Civita's, differential forms, information geometry and map projections are planned (the ellipsoid's own geodesics and projections are geodesy's, which names the Earth's figure).
 
+[Covariant derivatives](covariant.md) and [Kähler geometry](kahler.md) extend the smooth metric tools. [Surface geometry](surface_geometry.md) covers cotangent operators, curvature and heat distances on triangle meshes. [Hyperbolic geometry](hyperbolic.md) covers model conversions, geodesics, parallel transport, holonomy and weighted means.
+
 ## 1. Purpose
 
 The pseudo-Riemannian geometry of manifolds in charts, as the laws of physics are written in it: a metric stated once as code, and its connection, curvature and geodesics computed from it. `spacetime` builds its models on it; `continuum`, `gravitation` and `discretisation` will.
