@@ -25,6 +25,7 @@
 #include <calx/verification/check.hpp>
 
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <string>
 #include <vector>
@@ -48,6 +49,36 @@ double distance(const Operator& a, const Operator& b) {
 int main() {
   calx::verification::Suite s;
   calx::random::Stream rng(20261209, 1, 0, 0);
+
+  // All bits of a size_t can be used, including the top bit. One
+  // additional qubit would make the shift count undefined.
+  {
+    constexpr auto width = std::numeric_limits<std::size_t>::digits;
+    std::string letters(width,'I');
+    letters.front() = 'X';
+    letters.back() = 'Z';
+    const auto mask = pauli_masks(letters);
+    s.require("Pauli mask spans a whole word",mask.x == (std::size_t{1} << (width-1)) && mask.z_or_y == 1);
+    bool rejected = false;
+    try { (void)pauli_masks(letters+"I"); } catch (const std::invalid_argument&) { rejected = true; }
+    s.require("Pauli mask rejects excess width before shifting",rejected);
+    const auto invalid = [](auto f) {
+      try { f(); } catch (const std::invalid_argument&) { return true; }
+      return false;
+    };
+    s.require("state dimension validated before allocation", invalid([] { StateRegister a(25); }) &&
+              invalid([] { StateRegister a(width); }) && invalid([&] { StateRegister::random(width, rng); }));
+    s.require("density dimension validated before allocation", invalid([] { DensityRegister a(11); }) &&
+              invalid([] { DensityRegister a(width); }));
+    const std::vector<std::size_t> too_many(width, 0);
+    const StateRegister v(2);
+    const DensityRegister d(2);
+    s.require("reject repeated retained qubits", invalid([&] { v.reduced({1, 1}); }) &&
+              invalid([&] { d.reduced({0, 0}); }));
+    s.require("reject overlong retained lists before shifting", invalid([&] { v.reduced(too_many); }) &&
+              invalid([&] { d.reduced(too_many); }));
+    s.require("empty retained list leaves a scalar trace", v.reduced({})(0,0) == 1. && d.reduced({})(0,0) == 1.);
+  }
 
   // Gate identities.
   {

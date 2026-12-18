@@ -43,6 +43,7 @@
 #include <cmath>
 #include <complex>
 #include <cstddef>
+#include <limits>
 #include <numbers>
 #include <stdexcept>
 #include <string>
@@ -117,6 +118,8 @@ struct PauliMasks {
 };
 inline PauliMasks pauli_masks(std::string_view letters) {
   const std::size_t n = letters.size();
+  if (n > std::numeric_limits<std::size_t>::digits)
+    throw std::invalid_argument("physis::quantum::pauli_masks: one bit per qubit must fit in size_t");
   PauliMasks m;
   for (std::size_t q = 0; q < n; q++) {
     const std::size_t bit = std::size_t{1} << (n - 1 - q);
@@ -171,9 +174,28 @@ inline std::vector<Gate1> bit_flip(double p) {
 }  // namespace local_channels
 
 namespace register_detail {
+inline std::size_t dimension(std::size_t n, std::size_t maximum, const char* who) {
+  if (!n || n > maximum || n >= std::numeric_limits<std::size_t>::digits)
+    throw std::invalid_argument(std::string("physis::quantum::") + who + ": 1 to " + std::to_string(maximum) + " qubits");
+  return std::size_t{1} << n;
+}
 inline std::size_t bit(std::size_t n, std::size_t q) { return std::size_t{1} << (n - 1 - q); }
 inline void require_qubit(std::size_t n, std::size_t q, const char* who) {
   if (q >= n) throw std::invalid_argument(std::string("physis::quantum::") + who + ": a qubit of the register");
+}
+inline std::size_t retained_mask(std::size_t n, const std::vector<std::size_t>& keep, const char* who) {
+  if (keep.size() > n || keep.size() >= std::numeric_limits<std::size_t>::digits)
+    throw std::invalid_argument(std::string("physis::quantum::") + who + ": too many retained qubits");
+  std::size_t mask = 0;
+  for (auto q : keep) {
+    require_qubit(n, q, who);
+    const auto flag = bit(n, q);
+    if (mask & flag) throw std::invalid_argument(std::string("physis::quantum::") + who + ": duplicate qubit");
+    mask |= flag;
+  }
+  const auto d = std::size_t{1} << keep.size();
+  if (d > std::vector<Complex>().max_size() / d) throw std::length_error("physis::quantum: reduced state too large");
+  return mask;
 }
 }  // namespace register_detail
 
@@ -182,8 +204,7 @@ inline void require_qubit(std::size_t n, std::size_t q, const char* who) {
 class StateRegister {
  public:
   StateRegister() = default;
-  explicit StateRegister(std::size_t qubits) : n_(qubits), a_(std::size_t{1} << qubits, Complex(0, 0)) {
-    if (qubits == 0 || qubits > 24) throw std::invalid_argument("physis::quantum::StateRegister: 1 to 24 qubits");
+  explicit StateRegister(std::size_t qubits) : n_(qubits), a_(register_detail::dimension(qubits, 24, "StateRegister")) {
     a_[0] = 1;
   }
   // From amplitudes (normalised here).
@@ -198,7 +219,7 @@ class StateRegister {
   }
   // A state drawn from the unitarily invariant law (independent complex normal amplitudes, normalised).
   static StateRegister random(std::size_t qubits, calx::random::Stream& rng) {
-    std::vector<Complex> v(std::size_t{1} << qubits);
+    std::vector<Complex> v(register_detail::dimension(qubits, 24, "StateRegister::random"));
     for (auto& c : v) c = Complex(rng.normal(), rng.normal());
     return from(std::move(v));
   }
@@ -293,9 +314,8 @@ class StateRegister {
   Operator density() const { return pure_state(a_); }
   // The reduced density matrix of the listed qubits (in that order), tracing out the others.
   Operator reduced(const std::vector<std::size_t>& keep) const {
+    const auto keep_mask = register_detail::retained_mask(n_, keep, "StateRegister::reduced");
     const std::size_t k = keep.size(), dk = std::size_t{1} << k;
-    std::size_t keep_mask = 0;
-    for (std::size_t q : keep) register_detail::require_qubit(n_, q, "StateRegister::reduced"), keep_mask |= register_detail::bit(n_, q);
     Operator rho(dk);
     for (std::size_t i = 0; i < a_.size(); i++) {
       if (a_[i] == Complex(0, 0)) continue;
@@ -334,8 +354,7 @@ inline double overlap(const StateRegister& a, const StateRegister& b) {
 class DensityRegister {
  public:
   DensityRegister() = default;
-  explicit DensityRegister(std::size_t qubits) : n_(qubits), rho_(std::size_t{1} << qubits) {
-    if (qubits == 0 || qubits > 10) throw std::invalid_argument("physis::quantum::DensityRegister: 1 to 10 qubits");
+  explicit DensityRegister(std::size_t qubits) : n_(qubits), rho_(register_detail::dimension(qubits, 10, "DensityRegister")) {
     rho_(0, 0) = 1;
   }
   static DensityRegister from(const Operator& rho) {
@@ -468,9 +487,8 @@ class DensityRegister {
   }
   // The reduced density matrix of the listed qubits (in that order).
   Operator reduced(const std::vector<std::size_t>& keep) const {
+    const auto keep_mask = register_detail::retained_mask(n_, keep, "DensityRegister::reduced");
     const std::size_t k = keep.size(), dk = std::size_t{1} << k;
-    std::size_t keep_mask = 0;
-    for (std::size_t q : keep) register_detail::require_qubit(n_, q, "DensityRegister::reduced"), keep_mask |= register_detail::bit(n_, q);
     Operator out(dk);
     for (std::size_t i = 0; i < rho_.n; i++)
       for (std::size_t j = 0; j < rho_.n; j++) {
