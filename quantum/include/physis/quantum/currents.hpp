@@ -287,8 +287,16 @@ class Monitor {
       const auto adjoint = dagger(jump);
       auto first = jump * rho * adjoint;
       auto rate = impl::finite(trace(first).real());
-      if (rate < -tol_ * detail::norm(first)) throw std::runtime_error("currents: negative jump rate");
-      rate = std::max(0., rate);
+      if (rate < 0) {
+        // A pure dark state can leave a roundoff-sized negative
+        // population after the traceless stationary solve. Test the
+        // entire recycling term against the input scale of J rho J†.
+        const double size = detail::norm(jump);
+        const double roundoff = 32 * l.n * std::numeric_limits<double>::epsilon() * size * size;
+        if (detail::norm(first) > roundoff) throw std::runtime_error("currents: negative jump rate");
+        first = Operator(l.n);
+        rate = 0;
+      }
       Blocks entry{rate, Vector(n), Vector(n), Matrix(n)};
       detail::add(first, -rate, rho);
       for (std::size_t a = 0; a < n; ++a) {

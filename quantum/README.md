@@ -14,6 +14,8 @@
 
 [Stationary currents](currents.md) connect relaxation modes to ordered cross correlations, noise spectra, periodically sampled counts and long-time cumulants. Multiple outputs can report the same event.
 
+[Rare jump ensembles](rare.md) connect biased continuous-time records to driven Lindblad models. The examples estimate a rare photon tail and compare which changes in a drive, decay rate or output phase a counter can resolve.
+
 ## 1. Purpose
 
 Quantum states and their dynamics, closed and open, for the sciences that need them: quantum optics, quantum information, chemistry, and the quantum neuromorphic models of neuroscience.
@@ -32,6 +34,8 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 | `two_level.hpp` | `TwoLevel` (Omega, Delta, gamma, gamma_phi); `exp2`, the exponential of a 2×2 complex matrix by Cayley and Hamilton; `effective_hamiltonian`, `no_jump_propagator`; `Bloch`, the master equation as a linear system; `stationary`, `excited`, `emission_rate` |
 | `lindblad.hpp` | `Operator` (a complex matrix) with `dagger`, `trace`, `kron`, `power`, `expectation`; `pauli_x`, `pauli_y`, `pauli_z`, `lowering`, `annihilation(n)`, `basis_state`, `pure_state`; `exponential`; `Lindbladian`, `lindbladian(H, jumps)`; `spectrum`; `stationary` → `Stationary{state, dimension, gap}`; `evolved`, `propagator`, `stepped`; `purity`; `jump_path` → `JumpPath`, a pure state with its jumps (decision 0028) |
 | [`currents.hpp`](include/physis/quantum/currents.hpp) | `open::currents::Monitor` for signed jump reports, shot noise, finite gates, continuous and discrete spectra and cumulants through order eight |
+| [`rare.hpp`](include/physis/quantum/rare.hpp), [`rare_paths.hpp`](include/physis/quantum/rare_paths.hpp) | `open::rare::Driven` for the stationary quantum Doob transform, directional current costs and finite-time importance sampling |
+| [`rare_response.hpp`](include/physis/quantum/rare_response.hpp), [`rare_information.hpp`](include/physis/quantum/rare_information.hpp) | Stationary sensitivities, kinetic precision bounds and quantum information rates for Hamiltonian and jump perturbations |
 | [`records.hpp`](include/physis/quantum/records.hpp) | `records::Instrument`, `count_bins`, `weak_step`, readout and control, filtering, retrodiction, additive statistics, Doob transform and field calibration ([guide](records.md)) |
 | `registers.hpp` | `Gate1`, `Gate2`; namespace `gates` (`identity`, `x`, `y`, `z`, `h`, `s`, `t`, `phase`, `rx`, `ry`, `rz`, `product`, `adjoint`, `controlled`, `cnot`, `cz`, `swap`); `PauliMasks`, `pauli_masks`, `pauli_phase`, `pauli_operator`; namespace `local_channels` (`amplitude_damping`, `dephasing`, `depolarising`, `bit_flip`); `StateRegister` (`apply`, `apply_pauli`, `expectation`, `probability_one`, `probabilities`, `measure`, `sample`, `density`, `reduced`), `overlap`; `DensityRegister` (`apply`, `channel`, `replace`, `reset`, `expectation`, `zz`, `measure`, `sample`, `reduced`); `operator_of` (decision 0030, proposed) |
 | `spin_models.hpp` | `PauliTerm`, `PauliSum`, `pauli_product`, `PauliMap`, `as_map`, `commutator`, `coefficient_norm`, `apply`, `energy`, `dense`; `Spectrum`, `diagonalise`, `evolve_exactly`, `propagator_of`; `apply_pauli_rotation`, `trotter_step`, `evolve_by_product_formula`, `product_formula_error_bound`; `transverse_field_ising_chain`, `transverse_field_ising_ground_energy`, `ising_with_couplings`, `xxz_chain`, `xx_open_ground_energy`; `Atom`, `van_der_waals`, `blockade_radius`, `rydberg_diagonal`, `rydberg_drive`, `rydberg`; `matrix_product`, `LocalRates`, `OpenSpinEvolution` (decision 0030, proposed) |
@@ -47,6 +51,8 @@ Quantum states and their dynamics, closed and open, for the sciences that need t
 `tests/check_spin_models.cpp` (18): the transverse-field Ising ring's ground energy against the free-fermion sum (Pfeuty 1970); the open XX chain against its single-particle energies; the Heisenberg ring of four, and [H, Σ Z_i] = 0; the Pauli algebra and dense matrices against Kronecker products, the Rydberg diagonal bit by bit; one atom driven as sin²(Ωt/2), and two atoms within the blockade driven at √2 Ω to within 4(Ω/V)²; exact evolution keeping ⟨H⟩, the second-order product formula at order 2 and below the commutator bound of Childs et al. (2021); open evolution by Strang splitting against the exact GKSL propagator at order 2, with a qubit's T₁ and T₂.
 
 [The record checks](tests/check_records.cpp) compare 243 word probabilities under a change of measure and verify the continuous homodyne limit against an [independent QuTiP and SciPy calculation](tests/reference_records.py).
+
+[The rare-event checks](tests/check_rare.cpp) cover a blinking emitter, transport symmetry and gauge invariance. An [independent SciPy calculation](tests/rare_reference.py) checks 20 tilted generators and five complex information matrices, then compares a rare photon probability with propagation in count sectors.
 
 ## 5. Dependencies
 
