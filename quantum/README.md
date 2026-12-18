@@ -6,6 +6,8 @@
 
 [Quantum memory](process_tensor.md) covers correlated initial states, multi-time interventions, process reconstruction and diagnostics for truncating a transfer tensor expansion.
 
+[Gaussian bosonic systems](gaussian.md) cover continuous and periodic open dynamics, homodyne measurements, entanglement and two-time spectra.
+
 ## 1. Purpose
 
 Quantum states and their dynamics, closed and open, for the sciences that need them: quantum optics, quantum information, chemistry, and the quantum neuromorphic models of neuroscience.
