@@ -6,6 +6,8 @@
 
 [Disk parameterization](parameterization.md) fits harmonic or least-squares conformal maps, checks distortion and overlap, and maps planar samples back to the surface.
 
+[Jacobi fields](jacobi.md) propagate geodesic variations and transport frames. The optical projection measures magnification, orientation and angular diameter distance across caustics.
+
 ## 1. Purpose
 
 The pseudo-Riemannian geometry of manifolds in charts, as the laws of physics are written in it: a metric stated once as code, and its connection, curvature and geodesics computed from it. `spacetime` builds its models on it; `continuum`, `gravitation` and `discretisation` will.
