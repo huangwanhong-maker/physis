@@ -18,6 +18,8 @@ The guide to [thermal generators and mean forces](thermal.md) compares energy-re
 
 [Qubit noise spectroscopy](noise.md) reconstructs nonnegative spectral bands from finite pulse experiments. A diamond spin example tests predictions at held-out pulse counts and measures how harmonics outside the modeled band can bias the result.
 
+[Liouvillian modes and measurement response](relaxation.md) isolate coalescing decay modes, compare transient growth to physical distinguishability, evaluate pulse and frequency sensitivity and bound errors in a two-phase model of a shelved emitter.
+
 [Stationary currents](currents.md) connect relaxation modes to ordered cross correlations, noise spectra, periodically sampled counts and long-time cumulants. Multiple outputs can report the same event.
 
 [Rare jump ensembles](rare.md) connect biased continuous-time records to driven Lindblad models. The examples estimate a rare photon tail and compare which changes in a drive, decay rate or output phase a counter can resolve.
